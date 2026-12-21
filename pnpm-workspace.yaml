@@ -1,0 +1,4 @@
+# pnpm 11 reads build-script approvals from this file.
+# Only esbuild is approved: Vite needs its platform binary at build time.
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,294 @@
+<div align="center">
+  <img src="public/favicon.svg" width="76" height="76" alt="DevKit logo" />
+  <h1>DevKit</h1>
+  <p><strong>The Open Source Developer Toolbox</strong></p>
+  <p>30 focused, privacy-friendly developer tools that run in your browser.</p>
+
+  [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+  [![React 19](https://img.shields.io/badge/React-19-149eca.svg)](https://react.dev)
+  [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org)
+  [![Vite 7](https://img.shields.io/badge/Vite-7-646cff.svg)](https://vite.dev)
+
+  **[English](README.md) · [简体中文](README.zh-CN.md)**
+</div>
+
+---
+
+DevKit is a free, open-source collection of 30 everyday engineering tools. It is designed for developers who want a fast, focused utility site without accounts, uploads, telemetry or paywalls.
+
+Most tools run entirely in your browser. The two exceptions are explicit and clearly labelled: **API Tester** sends the request you configure directly to the URL you enter, and **DNS Lookup** sends your query to the DNS-over-HTTPS provider you select. There is no DevKit backend and no DevKit proxy.
+
+## Screenshots
+
+![DevKit homepage in dark mode](docs/screenshots/home-dark-desktop-fold.png)
+
+| Global search (`Ctrl+K` / `Cmd+K`) | JSON Formatter with Monaco |
+| --- | --- |
+| ![Search dialog](docs/screenshots/search-dialog.png) | ![JSON Formatter](docs/screenshots/tool-json-formatter.png) |
+
+| Base64 Encoder / Decoder | Homepage in light theme |
+| --- | --- |
+| ![Base64 tool](docs/screenshots/tool-base64.png) | ![Homepage in light mode](docs/screenshots/home-light-desktop.png) |
+
+<p align="center">
+  <img src="docs/screenshots/home-dark-mobile.png" width="300" alt="DevKit on a mobile viewport" />
+</p>
+
+## Highlights
+
+- **30 working tools** in six categories — every tool has its own page, input area, output area, copy action, clear action, validation errors and an empty state.
+- **Local-first by default** — formatting, validation, conversion, hashing, image work and token inspection happen in the browser. No content is uploaded to DevKit.
+- **Professional developer UI** — a restrained dark theme (default), a polished light theme, consistent cards and borders, monospace data views and responsive layouts from 360 px phones to wide desktops.
+- **Fast to navigate** — registry-driven homepage, category sidebar, global `Ctrl+K` / `Cmd+K` search with keyboard navigation, favorites and recently used tools stored locally.
+- **Bilingual from day one** — English (default) and Simplified Chinese, with all interface copy kept in typed translation resources.
+- **Lazy by design** — every tool is a separate lazy-loaded chunk. Monaco is only loaded on the JSON Formatter page; Prettier is only downloaded when you format JavaScript or CSS.
+- **Open-source ready** — MIT licensed, typed strict TypeScript, 100+ unit tests, Playwright end-to-end tests, CI, issue templates and deployment configs.
+
+## The 30 tools
+
+| Category | Tool | What it does |
+| --- | --- | --- |
+| JSON & Data | JSON Formatter | Format, indent and validate JSON with clear error positions. Monaco-powered. |
+| JSON & Data | JSON Validator | Validate JSON and report precise line and column errors. |
+| JSON & Data | JSON Minifier | Remove insignificant whitespace and report how much was saved. |
+| JSON & Data | JSON Diff | Compare two JSON documents and highlight additions, removals and changes. |
+| JSON & Data | YAML Converter | Convert YAML → JSON or JSON → YAML. |
+| Encoding & Decoding | Base64 Encoder / Decoder | UTF-8 Base64 and unpadded Base64URL, in both directions. |
+| Encoding & Decoding | URL Encoder / Decoder | Percent-encode components or full URIs. |
+| Encoding & Decoding | HTML Entity Converter | Escape and unescape HTML entities safely. |
+| Encoding & Decoding | Unicode Converter | Convert text to `\uXXXX` / `\u{…}` escapes and back. |
+| Encoding & Decoding | JWT Decoder | Inspect JWT header, payload and signature. **Decoding is not signature verification.** |
+| Developer Utilities | UUID Generator | Generate 1–100 cryptographically random UUID v4 values. |
+| Developer Utilities | Regex Tester | Test patterns with flags, matches, capture groups and indices in a time-limited Web Worker. |
+| Developer Utilities | SQL Formatter | Format SQL with dialect, keyword case and indentation options. |
+| Developer Utilities | JavaScript Formatter | Format JavaScript with Prettier, downloaded on demand. |
+| Developer Utilities | CSS Formatter | Beautify CSS with Prettier, downloaded on demand. |
+| Time & Numbers | Timestamp Converter | Convert Unix seconds/milliseconds, dates and ISO strings with locale-aware output. |
+| Time & Numbers | Unix Time | Live Unix clock with an optional custom date and copyable fields. |
+| Time & Numbers | Number Base Converter | Convert arbitrarily large integers between bases 2 and 36. |
+| Time & Numbers | Byte Converter | Convert decimal (KB, MB…) and binary (KiB, MiB…) byte units. |
+| Time & Numbers | Cron Parser | Parse five-field cron expressions and preview the next five runs. |
+| Network & APIs | HTTP Status Lookup | Search common HTTP status codes by number, name or description. |
+| Network & APIs | API Tester | Send HTTP requests from your browser and inspect status, headers, timing and body. **Browser CORS rules still apply and cannot be bypassed.** |
+| Network & APIs | HTTP Header Parser | Turn raw HTTP headers into a table or JSON, with line-numbered errors. |
+| Network & APIs | DNS Lookup | Query A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records via Cloudflare, Google or AliDNS DNS-over-HTTPS. **Queries are sent to the selected provider.** |
+| Network & APIs | IP Calculator | Calculate IPv4 network, broadcast, mask, wildcard, host range and host counts from CIDR. |
+| Images & More | Image Compressor | Compress/resize JPEG, PNG and WebP images locally with a quality slider and download option. |
+| Images & More | Image to Base64 | Turn a JPEG, PNG, WebP, GIF or AVIF image into a Base64 data URL. |
+| Images & More | Hash Generator | Compute MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests locally. |
+| Images & More | Markdown Preview | Safely render GitHub-flavoured Markdown. Raw HTML and remote images are disabled. |
+| Images & More | Color Converter | Convert colors between HEX, RGB, HSL and HSV, with a native color picker. |
+
+**Local-first count:** 28 of 30 tools never send input anywhere. API Tester and DNS Lookup make network requests at your explicit request and clearly state where the data goes.
+
+## Tech stack
+
+- **React 19.1** with TypeScript 5.9 (strict) and Vite 7
+- **Tailwind CSS 3.4** with CSS custom properties for theming
+- **shadcn/ui-style primitives** built in `src/components/ui` (Button, Card, Badge, Input, Textarea, Select, Label, Alert) using `class-variance-authority`, `clsx` and `tailwind-merge`
+- **React Router 7** with registry-driven routes
+- **Lucide React** icons
+- **Monaco Editor 0.52** — lazy-loaded only for the JSON Formatter, with workers bundled locally (no CDN)
+- **Prettier 3** standalone + parser plugins — dynamically imported for JS/CSS formatting
+- **Tool libraries:** `yaml`, `he`, `sql-formatter`, `cron-parser`, `ipaddr.js`, `jsonc-parser`, `spark-md5`, `react-markdown`, `remark-gfm`
+- **Testing:** Vitest 3 + Testing Library + jsdom, and Playwright 1.55 with Chromium (desktop + Pixel 7 viewports)
+
+All versions are pinned in `package.json`; the lockfile is committed. Decisions and trade-offs are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Getting started
+
+### Requirements
+
+- Node.js **22.13+** (Node 24 recommended; this is the minimum required by the pinned pnpm 11.8.0)
+- pnpm **11.x** — this repository pins `pnpm@11.8.0` via `packageManager` and uses `allowBuilds` in `pnpm-workspace.yaml`
+
+### Install and run
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Open <http://127.0.0.1:5173/>.
+
+```bash
+pnpm build      # type-check and build the production bundle to dist/
+pnpm preview    # serve dist/ at http://127.0.0.1:4173/
+pnpm typecheck  # tsc --noEmit
+pnpm test       # Vitest unit + component tests
+pnpm test:e2e   # Playwright end-to-end tests (requires a browser)
+```
+
+### End-to-end tests
+
+The first time you run Playwright you may need its bundled browser:
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+If you already have Google Chrome installed, you can use it instead of downloading Chromium:
+
+```bash
+# macOS / Linux
+PW_CHANNEL=chrome pnpm test:e2e
+
+# Windows PowerShell
+$env:PW_CHANNEL='chrome'; pnpm test:e2e
+```
+
+The Playwright configuration starts `pnpm preview` automatically, so run `pnpm build` first (or let the test command reuse an existing server). Tests cover the homepage, search, themes, language switching, favorites/history, mobile navigation, all 30 routes, and real tool interactions including Monaco, the regex Web Worker, Prettier, image processing, hashing, Markdown safety, mocked API/DNS responses, and XSS/injection checks.
+
+### Current verification snapshot
+
+Last verified on **2026-12-22** in this environment (Windows, Node 24.20.0, pnpm 11.8.0, Chrome 159):
+
+| Check | Result |
+| --- | --- |
+| `pnpm typecheck` | Pass |
+| `pnpm test` | **9 test files, 118 tests passed** |
+| `pnpm build` | Pass |
+| `pnpm test:e2e` | **29 passed, 2 conditionally skipped** (desktop/mobile-only checks) |
+| Real-browser visual QA | Desktop dark/light, mobile, search and tool pages captured with no browser errors or horizontal overflow |
+
+See [docs/TESTING.md](docs/TESTING.md) for the test matrix and reproduction commands. Skipped Playwright cases are intentional: the "all 30 routes" sweep runs in the desktop project, and the mobile drawer check runs in the mobile project.
+
+A real-network smoke check was also performed from this environment: API Tester successfully called `https://api.github.com/zen` (HTTP 200), and DNS Lookup returned two A records for `example.com` through AliDNS. The Cloudflare and Google DoH endpoints were unreachable from this test network, which is why **AliDNS** is offered as a third provider. Automated tests use intercepted/mocked endpoints, so provider availability may vary in your network.
+
+## Privacy and security
+
+DevKit is built so that the default answer to "where does my data go?" is **nowhere**.
+
+- **No backend, accounts, analytics or telemetry.** Preferences (theme, language, favorites, recents) live in `localStorage` on your device.
+- **Local processing for content tools.** JSON, YAML, Base64, URL, HTML entities, Unicode, JWT, UUID, regex, SQL, JS, CSS, timestamps, numbers, bytes, cron, IP, hashing, colors, Markdown and image tools run in your browser.
+- **Explicit network tools.**
+  - **API Tester** sends requests from the browser directly to the target URL. CORS is a browser security boundary; DevKit cannot and does not bypass it. Failures include a CORS reminder.
+  - **DNS Lookup** sends the domain and record type to the selected Cloudflare, Google or AliDNS DNS-over-HTTPS endpoint. Do not query sensitive internal names.
+- **JWT Decoder performs no signature verification.** It only Base64URL-decodes and displays the segments. Always verify tokens on a trusted server.
+- **No `eval`, no `new Function`, no `dangerouslySetInnerHTML`.** React escapes rendered values.
+- **Markdown safety.** Raw HTML is never enabled (no `rehype-raw`), links open with `rel="noopener noreferrer nofollow"`, and remote images are replaced with an inline placeholder so rendering Markdown cannot silently contact third-party servers.
+- **Input limits.** Text tools cap input at 200,000 characters (regex strings at 20,000, Markdown at 100,000, URLs at 8,000). Images are capped at 10 MB for compression and 5 MB for Base64 conversion, with an 8,000 px per-side guard. API responses are truncated at 2 MB. Regex evaluation runs in a Worker with a 1-second timeout.
+- **No secrets shipped.** No API keys, tokens or credentials are required or embedded. Environment variables are documented in `.env.example`.
+
+Please report vulnerabilities responsibly — see [SECURITY.md](SECURITY.md).
+
+## Internationalization and accessibility
+
+- English is the default; Simplified Chinese is available from the header toggle. The choice persists in `localStorage`.
+- Tool metadata (name/description) and every UI string live in `src/i18n/locales/en.ts` and `zh-CN.ts`. The Chinese resource is type-checked against the English shape, and a unit test verifies key parity.
+- Technical tokens (HTTP methods, hash algorithm names, unit symbols, format names) remain in their standard form.
+- Semantic landmarks (`header`, `nav`, `main`, `footer`), a skip-to-content link, labelled form controls, visible focus rings, `aria-pressed` on favorites, dialog semantics with focus trapping in search, Escape-to-close, `prefers-reduced-motion` support and responsive layouts are included.
+
+## Project structure
+
+```text
+DevKit/
+├─ .github/
+│  ├─ ISSUE_TEMPLATE/
+│  └─ workflows/ci.yml
+├─ docs/
+│  ├─ ARCHITECTURE.md
+│  ├─ DECISIONS.md
+│  ├─ TESTING.md
+│  └─ screenshots/
+├─ public/                 # favicon, robots.txt
+├─ scripts/                # screenshot and test helper scripts
+├─ src/
+│  ├─ app/                 # App.tsx, providers, homepage, 404, tool route
+│  ├─ components/
+│  │  ├─ common/           # search, logo, theme/language toggles, tool card
+│  │  ├─ editor/           # lazy Monaco wrapper
+│  │  ├─ layout/           # header, sidebar, mobile drawer, footer, shell
+│  │  ├─ tools/            # ToolShell, panels, copy/clear, transform layout
+│  │  └─ ui/               # shadcn-style primitives
+│  ├─ hooks/               # theme, i18n prefs, favorites/recents, copy, search dialog
+│  ├─ i18n/
+│  │  ├─ index.tsx
+│  │  └─ locales/{en,zh-CN}.ts
+│  ├─ lib/                 # cn, clipboard, search, storage, limits, errors, site URLs
+│  ├─ styles/index.css
+│  ├─ test/setup.ts
+│  ├─ tools/
+│  │  ├─ json/             # JsonFormatter, JsonValidator, JsonMinifier, JsonDiff, YamlConverter, jsonTools
+│  │  ├─ encoding/         # Base64Tool, UrlEncoder, HtmlEntities, UnicodeConverter, JwtDecoder, encodingTools
+│  │  ├─ developer/        # UuidGenerator, RegexTester + worker, SqlFormatter, JsFormatter, CssFormatter, helpers
+│  │  ├─ time/             # TimestampConverter, UnixTime, NumberBaseConverter, ByteConverter, CronParser, timeTools
+│  │  ├─ network/          # HttpStatusLookup, ApiTester, HttpHeaderParser, DnsLookup, IpCalculator, helpers
+│  │  ├─ media/            # ImageCompressor, ImageToBase64, HashGenerator, MarkdownPreview, ColorConverter, helpers
+│  │  ├─ categories.ts
+│  │  ├─ registry.ts       # single source of truth for all 30 tools
+│  │  └─ types.ts
+│  └─ main.tsx
+├─ tests/
+│  ├─ app/                 # React Testing Library tests
+│  ├─ e2e/                 # Playwright specs (app shell + tools)
+│  └─ tools/               # pure logic tests per category
+├─ CONTRIBUTING.md
+├─ CODE_OF_CONDUCT.md
+├─ SECURITY.md
+├─ CHANGELOG.md
+├─ LICENSE
+├─ package.json
+├─ pnpm-lock.yaml
+├─ pnpm-workspace.yaml
+├─ playwright.config.ts
+├─ tailwind.config.ts
+├─ vite.config.ts
+└─ vitest.config.ts
+```
+
+## Architecture in brief
+
+- **Tool registry:** `src/tools/registry.ts` defines every tool's `id`, canonical English name/description, category, path, keywords, icon, privacy mode, status and lazy component. The homepage, category pages, sidebar, global search and router all read from this one registry, so counts and links cannot drift.
+- **Lazy loading:** each tool is imported with `React.lazy`; heavy dependencies (Monaco, Prettier, sql-formatter, Markdown renderer, etc.) stay in their own chunks.
+- **Tool shell:** every tool route renders through `ToolRoute` → `ToolShell`, giving consistent breadcrumbs, title/description, privacy notice, lazy fallback, error boundary and recently-used tracking.
+- **Pure logic first:** domain logic lives in category-level helper modules with no React dependency, and is tested directly with Vitest. UI components stay focused on interaction and presentation.
+- **Typed errors:** pure helpers throw `ToolError` with an i18n key; the UI translates them. No user-facing error string is hardcoded in logic.
+- **Localization:** a small typed i18n context (`useI18n`) avoids a runtime dependency; missing keys fall back to English, and key shape parity is enforced by TypeScript plus tests.
+
+For a deeper walkthrough, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Deployment
+
+The production build is a static site in `dist/`. The app uses `BrowserRouter`, so the host must serve `index.html` for client-side routes (`/tools/:slug` and `/category/:category`).
+
+- **Vercel:** `vercel.json` is included. Import the repository, and Vercel will run `pnpm build` and publish `dist/`. It rewrites `/tools/*` and `/category/*` to `index.html`.
+- **Netlify:** `netlify.toml` is included with a `/* → /index.html` (200) redirect, Node 22 and pnpm build settings.
+- **Other static hosts:** build with `pnpm build`, upload `dist/`, and add an SPA fallback for `/tools/*` and `/category/*` to `/index.html`.
+- **Subpath hosting / GitHub Pages-style URLs:** set `VITE_BASE=/your-subpath/` at build time. The router basename follows Vite's base. For hosts without rewrite rules, also serve `index.html` as the 404 document for deep links.
+- **No environment variables are required to build.** Optional variables:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_GITHUB_URL` | `https://github.com/devkit-tools/devkit` | Target of the header, homepage, sidebar and footer GitHub links. **Set this to your real repository before publishing.** |
+| `VITE_BASE` | `/` | Public base path (reverse proxy subpath, GitHub Pages project sites). |
+
+Copy `.env.example` to `.env.local` to override them locally. The default GitHub URL is a placeholder and is not affiliated with an existing repository.
+
+## What is intentionally out of scope
+
+- No backend proxy for API Tester or DNS Lookup. That would change the privacy model and CORS behaviour.
+- No JWT signature verification in the browser. That requires key handling and trust decisions better made server-side.
+- No arbitrary HTML rendering in Markdown Preview. Raw HTML and remote images stay disabled by default.
+- No telemetry, user accounts, cloud sync or AI features.
+
+## Roadmap ideas
+
+- More tools and categories (Date duration, JSON Schema, .env parser, image format conversion, etc.)
+- Import/export of preferences and favorites
+- Optional PWA/offline shell for static assets
+- Additional languages beyond English and Simplified Chinese
+- A formal accessibility audit (axe/Lighthouse) in CI
+
+## Contributing
+
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md), follow the [Code of Conduct](CODE_OF_CONDUCT.md), and run the full local checks before opening a pull request. Good first issues include adding a tool, improving copy, adding tests, and refining mobile/accessibility details.
+
+## License
+
+DevKit is released under the [MIT License](LICENSE).
+
+## Acknowledgements
+
+Built with React, Vite, TypeScript, Tailwind CSS, React Router, Lucide, Monaco Editor, Prettier, and the open-source libraries listed in `package.json`. UI primitives follow the shadcn/ui conventions and design vocabulary. Thanks to the maintainers of all these projects.

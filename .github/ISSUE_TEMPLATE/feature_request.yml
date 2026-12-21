@@ -1,0 +1,49 @@
+name: Feature request
+description: Suggest a new tool, improvement or documentation change.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        DevKit is privacy-first and client-side. Tool requests that need a backend, upload user content, or execute untrusted HTML/JavaScript are usually out of scope. Please explain how your idea fits the local-first model.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do, and what is missing today?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe the tool or change and its inputs, outputs and edge cases.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New tool
+        - Improvement to an existing tool
+        - UI / UX / accessibility
+        - Internationalization
+        - Performance
+        - Documentation / CI / tooling
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy and scope
+      options:
+        - label: This request can work entirely in the browser without a DevKit backend or uploading user content by default.
+          required: true
+        - label: If it needs the network at the user's request, the request explains what data is sent and to whom.
+          required: true

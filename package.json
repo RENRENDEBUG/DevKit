@@ -1,0 +1,72 @@
+{
+  "name": "devkit",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DevKit — The Open Source Developer Toolbox. 30 privacy-friendly developer tools that run in your browser.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "devtools",
+    "developer-tools",
+    "react",
+    "typescript",
+    "vite",
+    "privacy",
+    "open-source"
+  ],
+  "engines": {
+    "node": ">=22.13",
+    "pnpm": ">=11"
+  },
+  "packageManager": "pnpm@11.8.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "4.7.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "cron-parser": "4.9.0",
+    "he": "2.0.0",
+    "ipaddr.js": "2.2.0",
+    "jsonc-parser": "3.3.1",
+    "lucide-react": "0.544.0",
+    "monaco-editor": "0.52.2",
+    "prettier": "3.6.2",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "react-markdown": "10.1.0",
+    "react-router-dom": "7.9.1",
+    "remark-gfm": "4.0.1",
+    "spark-md5": "3.0.2",
+    "sql-formatter": "15.6.9",
+    "tailwind-merge": "2.6.0",
+    "yaml": "2.8.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1",
+    "@testing-library/jest-dom": "6.8.0",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@types/he": "1.2.3",
+    "@types/node": "24.3.0",
+    "@types/react": "19.1.10",
+    "@types/react-dom": "19.1.7",
+    "@types/spark-md5": "3.0.5",
+    "@vitejs/plugin-react": "5.0.4",
+    "autoprefixer": "10.4.21",
+    "jsdom": "26.1.0",
+    "postcss": "8.5.6",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.9.2",
+    "vite": "7.1.7",
+    "vitest": "3.2.4"
+  }
+}

@@ -1,0 +1,74 @@
+name: Bug report
+description: Report something that is not working as expected.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve DevKit. Please search existing issues first, and **never paste real tokens, passwords, private keys or confidential data** — replace them with synthetic examples.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool or page
+      description: Which tool or page is affected?
+      placeholder: "e.g. JSON Formatter (/tools/json-formatter)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the smallest input that shows the problem.
+      placeholder: |
+        1. Open ...
+        2. Enter ...
+        3. See ...
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include error messages and, if possible, console output.
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome / Chromium
+        - Edge
+        - Firefox
+        - Safari
+        - Other / not sure
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS, browser version and DevKit version
+      placeholder: "Windows 11, Chrome 159, DevKit 0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Screenshots, links or notes. Remove any sensitive information first.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I removed tokens, passwords, private keys and other sensitive data from this report.
+          required: true
