@@ -56,6 +56,24 @@ async function prepare(page, path = '/') {
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem('devkit-theme', 'dark');
+
+    // Visual-QA seed data so the populated workspace panels can be reviewed in
+    // screenshots. The application itself always starts empty for real users.
+    const now = Date.now();
+    localStorage.setItem(
+      'devkit-preferences',
+      JSON.stringify({
+        favorites: ['uuid-generator', 'json-validator', 'color-converter', 'http-status', 'hash-generator'],
+        recent: ['json-formatter', 'regex-tester', 'base64', 'uuid-generator', 'timestamp-converter'],
+        recentUsedAt: {
+          'json-formatter': now - 2 * 60_000,
+          'regex-tester': now - 5 * 60_000,
+          base64: now - 10 * 60_000,
+          'uuid-generator': now - 30 * 60_000,
+          'timestamp-converter': now - 60 * 60_000,
+        },
+      }),
+    );
   });
   await page.goto(`${baseURL}${path}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(250);
@@ -63,7 +81,7 @@ async function prepare(page, path = '/') {
 
 // Desktop, dark, full homepage and above-the-fold view.
 {
-  const { context, page } = await newPage({ width: 1440, height: 1000 });
+  const { context, page } = await newPage({ width: 1536, height: 1024 });
   await prepare(page);
   await page.screenshot({ path: `${outDir}/home-dark-desktop.png`, fullPage: true });
   await page.screenshot({ path: `${outDir}/home-dark-desktop-fold.png` });
@@ -72,7 +90,7 @@ async function prepare(page, path = '/') {
 
 // Desktop, light theme.
 {
-  const { context, page } = await newPage({ width: 1440, height: 1000 });
+  const { context, page } = await newPage({ width: 1536, height: 1024 });
   await prepare(page);
   await page.getByTestId('theme-toggle').click();
   await page.waitForTimeout(200);
@@ -82,7 +100,7 @@ async function prepare(page, path = '/') {
 
 // Global search dialog.
 {
-  const { context, page } = await newPage({ width: 1440, height: 1000 });
+  const { context, page } = await newPage({ width: 1536, height: 1024 });
   await prepare(page);
   await page.keyboard.press('Control+K');
   await page.getByTestId('search-input').fill('json');
@@ -93,7 +111,7 @@ async function prepare(page, path = '/') {
 
 // JSON Formatter with the lazy-loaded Monaco editor.
 {
-  const { context, page } = await newPage({ width: 1440, height: 1000 });
+  const { context, page } = await newPage({ width: 1536, height: 1024 });
   await prepare(page, '/tools/json-formatter');
   await page.waitForSelector('.monaco-editor', { timeout: 30_000 });
   await page.locator('.monaco-editor').click();
@@ -105,11 +123,21 @@ async function prepare(page, path = '/') {
 
 // Base64 tool with real output.
 {
-  const { context, page } = await newPage({ width: 1440, height: 1000 });
+  const { context, page } = await newPage({ width: 1536, height: 1024 });
   await prepare(page, '/tools/base64');
   await page.getByTestId('base64-input').fill('DevKit 开发者工具箱');
   await page.waitForTimeout(250);
   await page.screenshot({ path: `${outDir}/tool-base64.png` });
+  await context.close();
+}
+
+// Settings and About pages.
+{
+  const { context, page } = await newPage({ width: 1536, height: 1024 });
+  await prepare(page, '/settings');
+  await page.screenshot({ path: `${outDir}/settings.png` });
+  await prepare(page, '/about');
+  await page.screenshot({ path: `${outDir}/about.png` });
   await context.close();
 }
 

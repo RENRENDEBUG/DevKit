@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { searchTools } from '@/lib/search';
 import { getCategoryName, getToolDescription, getToolName } from '@/lib/toolText';
+import { getToolTone } from '@/tools/accents';
 import { getCategoryById } from '@/tools/categories';
 import { tools } from '@/tools/registry';
 
@@ -145,7 +146,7 @@ export function SearchDialog() {
         aria-modal="true"
         aria-labelledby="search-dialog-title"
         onKeyDown={handleKeyDown}
-        className="relative flex max-h-[76vh] w-full max-w-2xl animate-slide-up flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-2xl"
+        className="relative flex max-h-[76vh] w-full max-w-2xl animate-slide-up flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl"
         data-testid="search-dialog"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-3 sm:px-5">
@@ -221,6 +222,7 @@ export function SearchDialog() {
               {results.map((tool, index) => {
                 const category = getCategoryById(tool.category);
                 const Icon = tool.icon;
+                const tone = getToolTone(tool.id, tool.category);
                 const active = index === activeIndex;
                 return (
                   <li key={tool.id} role="presentation">
@@ -243,9 +245,8 @@ export function SearchDialog() {
                     >
                       <span
                         className={cn(
-                          'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md',
-                          category?.surfaceClass,
-                          category?.iconClass,
+                          'mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg shadow-md',
+                          tone.tile,
                         )}
                       >
                         <Icon aria-hidden="true" className="h-4 w-4" />

@@ -25,29 +25,22 @@ beforeEach(() => {
 });
 
 describe('DevKit application shell', () => {
-  it('renders the homepage with 30 registry cards and workspace sections', () => {
-    renderApp();
+  it('renders the redesigned homepage with 10 featured tools and expands to 30', async () => {
+    const { user } = renderApp();
 
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: /the developer toolbox that respects your privacy/i,
-      }),
-    ).toBeInTheDocument();
-    expect(screen.getAllByTestId('tool-card')).toHaveLength(30);
-    expect(screen.getByTestId('favorites-section')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'DevKit' })).toBeInTheDocument();
+    expect(screen.getByText('The Open Source Developer Toolbox')).toBeInTheDocument();
+    expect(screen.getAllByTestId('tool-card')).toHaveLength(10);
     expect(screen.getByTestId('recent-section')).toBeInTheDocument();
+    expect(screen.getByTestId('favorites-section')).toBeInTheDocument();
+    expect(screen.getByTestId('open-source-section')).toBeInTheDocument();
+    expect(screen.getByTestId('open-source-button')).toHaveAttribute('href', expect.stringContaining('github.com'));
 
-    for (const name of [
-      'JSON & Data',
-      'Encoding & Decoding',
-      'Developer Utilities',
-      'Time & Numbers',
-      'Network & APIs',
-      'Images & More',
-    ]) {
-      expect(screen.getByRole('heading', { level: 3, name })).toBeInTheDocument();
-    }
+    const toggle = screen.getByTestId('toggle-all-tools');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(screen.getAllByTestId('tool-card')).toHaveLength(30);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('filters tools through category routes', () => {
@@ -72,8 +65,9 @@ describe('DevKit application shell', () => {
 
     const stored = JSON.parse(
       window.localStorage.getItem('devkit-preferences') ?? '{}',
-    ) as { recent?: string[] };
+    ) as { recent?: string[]; recentUsedAt?: Record<string, number> };
     expect(stored.recent?.[0]).toBe('base64');
+    expect(typeof stored.recentUsedAt?.base64).toBe('number');
   });
 
   it('renders real tool UI for registry entries', async () => {
@@ -130,12 +124,11 @@ describe('DevKit application shell', () => {
     const { user } = renderApp();
 
     await user.click(screen.getByTestId('language-toggle'));
-    expect(
-      await screen.findByRole('heading', { level: 1, name: '尊重你隐私的开发者工具箱。' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'DevKit' })).toBeInTheDocument();
+    expect(screen.getByText('开源开发者工具箱')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('zh-CN');
     expect(window.localStorage.getItem('devkit-language')).toBe('zh-CN');
-    expect(screen.getAllByTestId('tool-card')).toHaveLength(30);
+    expect(screen.getAllByTestId('tool-card')).toHaveLength(10);
     expect(screen.getByTestId('search-trigger')).toHaveTextContent('搜索工具');
   });
 
@@ -148,31 +141,57 @@ describe('DevKit application shell', () => {
       'data-tool-id',
       'json-formatter',
     );
-    expect(screen.getByTestId('favorites-count')).toHaveTextContent('1');
     expect(screen.getByTestId('favorite-json-formatter')).toHaveAttribute('aria-pressed', 'true');
 
     await user.click(screen.getByTestId('favorite-json-formatter'));
     expect(within(favorites).queryByTestId('compact-tool-item')).not.toBeInTheDocument();
-    expect(screen.getByTestId('favorites-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('favorite-json-formatter')).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('records recently used tools and lets the user clear history', async () => {
+  it('records recently used tools and clears history from Settings', async () => {
     const { user } = renderApp();
 
-    await user.click(screen.getByRole('link', { name: 'Open JSON Minifier' }));
+    await user.click(screen.getByRole('link', { name: 'Open Base64 Encoder / Decoder' }));
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'JSON Minifier' }),
+      await screen.findByRole('heading', { level: 1, name: 'Base64 Encoder / Decoder' }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('link', { name: 'DevKit home' }));
+    await user.click(screen.getAllByRole('link', { name: 'DevKit home' })[0]!);
     const recent = await screen.findByTestId('recent-section');
     expect(within(recent).getByTestId('compact-tool-item')).toHaveAttribute(
       'data-tool-id',
-      'json-minifier',
+      'base64',
     );
 
-    await user.click(within(recent).getByTestId('clear-recent'));
-    expect(within(recent).queryByTestId('compact-tool-item')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('nav-settings'));
+    expect(screen.getByTestId('settings-page')).toBeInTheDocument();
+    expect(screen.getByTestId('settings-recent-count')).toHaveTextContent('1');
+
+    await user.click(screen.getByTestId('settings-clear-history'));
+    expect(screen.getByTestId('settings-recent-count')).toHaveTextContent('0');
+    expect(screen.getByTestId('settings-clear-history')).toBeDisabled();
+
+    await user.click(screen.getAllByRole('link', { name: 'DevKit home' })[0]!);
+    const recentAfter = await screen.findByTestId('recent-section');
+    expect(within(recentAfter).queryByTestId('compact-tool-item')).not.toBeInTheDocument();
+  });
+
+  it('renders settings and about pages and updates preferences', async () => {
+    const { user } = renderApp('/settings');
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
+    await user.click(screen.getByTestId('settings-theme-light'));
+    expect(document.documentElement).not.toHaveClass('dark');
+    await user.click(screen.getByTestId('settings-theme-dark'));
+
+    await user.click(screen.getByTestId('nav-about'));
+    expect(screen.getByTestId('about-page')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'About DevKit' })).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('nav-settings'));
+    await user.click(screen.getByTestId('settings-language-zh'));
+    expect(screen.getByRole('heading', { level: 1, name: '设置' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('zh-CN');
   });
 
   it('shows a 404 page for unknown tools and categories', () => {

@@ -116,6 +116,12 @@ describe('translation resources', () => {
   it('interpolates named parameters', () => {
     expect(translate('en', 'search.results', { count: 3 })).toBe('3 tools');
     expect(translate('zh-CN', 'search.results', { count: 3 })).toBe('3 个工具');
-    expect(translate('en', 'home.badge', { tools: 30 })).toContain('30 tools');
+    expect(translate('en', 'home.categoryDescription', { count: 5 })).toBe(
+      '5 tools in this category.',
+    );
+    expect(translate('zh-CN', 'home.categoryDescription', { count: 5 })).toBe(
+      '此分类共 5 个工具。',
+    );
+    expect(translate('en', 'footer.version', { version: '0.1.0' })).toBe('DevKit v0.1.0');
   });
 });

@@ -18,7 +18,7 @@ main.tsx
    └─ AppProviders
       ├─ I18nProvider            (devkit-language, html lang)
       ├─ ThemeProvider           (devkit-theme, html.dark)
-      ├─ ToolPreferencesProvider (favorites + recent in devkit-preferences)
+      ├─ ToolPreferencesProvider (favorites, recent + timestamps in devkit-preferences)
       └─ SearchDialogProvider    (Ctrl/Cmd+K state)
          └─ App
             └─ Routes
@@ -27,9 +27,11 @@ main.tsx
                │  ├─ Header        (logo, search, theme, language, GitHub, mobile menu)
                │  ├─ desktop Sidebar
                │  ├─ main → Outlet
-               │  │   ├─ "/"                     HomePage
-               │  │   ├─ "/category/:categoryId"  HomePage (filtered)
+               │  │   ├─ "/"                     HomePage (dashboard)
+               │  │   ├─ "/category/:categoryId"  HomePage (category tool grid)
                │  │   ├─ "/tools/:toolId"         ToolRoute → ToolShell → lazy tool
+               │  │   ├─ "/settings"              SettingsPage
+               │  │   ├─ "/about"                 AboutPage
                │  │   └─ "*"                     NotFoundPage
                │  ├─ Footer
                │  ├─ MobileSidebar (dialog drawer)
@@ -44,10 +46,20 @@ Routes are intentionally generic:
 
 | Path | Component | Notes |
 | --- | --- | --- |
-| `/` | `HomePage` | hero, stats, favorites/recent, all categories |
-| `/category/:categoryId` | `HomePage` | reads the category from the registry; unknown IDs render the 404 page |
+| `/` | `HomePage` | illustrated hero, 10 featured tool cards (expandable to 30), Recently Used / Favorites / Open Source panels |
+| `/category/:categoryId` | `HomePage` | reads the category from the registry and shows its 5 tools; unknown IDs render the 404 page |
 | `/tools/:toolId` | `ToolRoute` | looks up the registry entry by ID |
+| `/settings` | `SettingsPage` | theme and language controls, local favorites/history management, privacy link |
+| `/about` | `AboutPage` | project mission, privacy summary, 30-tool/stack cards, external project links |
 | `*` | `NotFoundPage` | friendly 404 with a link home |
+
+### Homepage dashboard
+
+The homepage is a dashboard rather than a flat list. `src/app/HomePage.tsx` defines a featured order for 10 tools, shows them in up to five columns at wide viewports, and reveals the remaining 20 through **View All** (or the hero's **Explore All Tools**, which also scrolls to the grid). Below the grid, three panels show **Recently Used** (with relative time from `src/lib/relativeTime.ts`), **Favorites**, and **Open Source**; each expands to show all entries when it has more than three. Panels have dedicated empty states.
+
+`src/tools/accents.ts` maps each tool ID to a gradient tile tone (icon background and hover accents) shared by the homepage grid, search results, sidebar lists and tool headers. Category icons and gradient classes live in `src/tools/categories.ts`. `src/components/common/HeroIllustration.tsx` is an original decorative SVG of a laptop, code brackets and orbiting shapes; the page `<h1>` carries `aria-label="DevKit"` so the split “Dev/Kit” spans still expose the full accessible name.
+
+On `/category/:categoryId` the same page renders a simpler category header and the five cards for that category. `/settings` and `/about` are implemented in `src/app/SettingsPage.tsx` and `src/app/AboutPage.tsx`.
 
 `ToolRoute` keys `ToolShell` by tool ID so moving between two tools remounts the page, resets lazy state, and records the new tool as recently used. Individual tool URLs are stable (`/tools/json-formatter`), human-readable, and shareable.
 
@@ -69,7 +81,7 @@ Routes are intentionally generic:
 | `privacy` | `local`, `browser-network`, or `doh`; drives the page privacy notice |
 | `status` | `stable` or `planned`; all 30 shipped tools are `stable` |
 
-Derived helpers: `tools`, `toolMap`, `getToolById`, `getToolsByCategory`, `isKnownToolId`. Every consumer (homepage, category pages, sidebar counts, search dialog, router, preference validation, tests) uses these instead of a duplicate list.
+Derived helpers: `tools`, `toolMap`, `getToolById`, `getToolsByCategory`, `isKnownToolId`. Every consumer (homepage, category pages, sidebar, search dialog, router, preference validation, tests) uses these instead of a duplicate list.
 
 `src/tools/categories.ts` holds the six category definitions (ID, route, icon, accent classes, i18n keys). Tailwind classes are written out literally for all categories so the content scanner keeps them.
 
@@ -116,7 +128,7 @@ There is no global state library. Client state is deliberately small:
 | --- | --- | --- |
 | `useTheme` | `devkit-theme` (`dark` / `light`) | default dark; updates `html.dark`, `color-scheme` and `theme-color` |
 | `useI18n` | `devkit-language` (`en` / `zh-CN`) | updates `html.lang`; English fallback for missing keys |
-| `useToolPreferences` | `devkit-preferences` (`{ favorites, recent }`) | validates IDs against the registry; recents capped at 8, deduped, newest first |
+| `useToolPreferences` | `devkit-preferences` (`{ favorites, recent, recentUsedAt }`) | validates IDs against the registry; recents capped at 8, deduped, newest first; timestamps drive relative-time labels; older saved shapes are migrated; exposes clear-favorites, clear-history and reset actions |
 | `useSearchDialog` | none (state only) | global Ctrl/Cmd+K listener; toggles dialog |
 
 `src/lib/storage.ts` wraps `localStorage` in `try/catch` so blocked storage does not crash the app. `index.html` has a tiny inline script that applies the saved theme before first paint to avoid a light flash, defaulting to dark.
@@ -156,7 +168,7 @@ Limitations: no pluralization engine; counts use a single template. Technical to
 
 - Tailwind 3 with CSS variables in `src/styles/index.css`, mapped through `tailwind.config.ts`. Both themes define the same tokens (`background`, `foreground`, `card`, `muted`, `border`, `input`, `ring`, `primary`, `accent`, `destructive`, `success`, `warning`).
 - Dark mode is class-based (`darkMode: 'class'`) and applied to `<html>`.
-- Design vocabulary: solid surfaces, 1px borders, modest radii, limited box shadows, no decorative gradients, no large animated backgrounds. Transitions are short color/opacity changes; `prefers-reduced-motion` reduces all animations.
+- Design vocabulary: deep-navy dark surfaces with a subtle radial background glow, 1px borders, rounded cards (up to `rounded-2xl` on tool cards and dialogs), restrained blue shadows, and deliberate gradient accents: the hero panel (`.hero-panel` navy gradients, grid and glow), category/tool icon tiles and the logo mark. The hero illustration is an original inline SVG. Gradients are decorative and never carry meaning or text contrast on their own. Transitions are short color/opacity changes; `prefers-reduced-motion` reduces all animations.
 - Typography uses the system sans stack and a monospace stack (ui-monospace/Consolas/Menlo). No remote fonts are requested.
 - Colors are always taken from tokens or accessible Tailwind palette classes paired with `dark:` variants, so both themes remain legible.
 - Markdown rendering styles live in `.markdown-body` under `@layer components` in the global stylesheet.
@@ -166,11 +178,11 @@ Limitations: no pluralization engine; counts use a single template. Technical to
 | Category | Pure logic module | Tests | Notable dependencies |
 | --- | --- | --- | --- |
 | JSON & Data | `src/tools/json/jsonTools.ts` | `tests/tools/json.test.ts` | `jsonc-parser` (error locations), `yaml` |
-| Encoding & Decoding | `src/tools/encoding/encodingTools.ts` | `tests/tools/encoding.test.ts` | `he` |
-| Developer Utilities | `uuidTools.ts`, `regexTools.ts` + `regex.worker.ts`, `formatterTools.ts` | `tests/tools/developer.test.ts` | Web Crypto, `sql-formatter`, dynamic `prettier` |
+| Encoding | `src/tools/encoding/encodingTools.ts` | `tests/tools/encoding.test.ts` | `he` |
+| Development | `uuidTools.ts`, `regexTools.ts` + `regex.worker.ts`, `formatterTools.ts` | `tests/tools/developer.test.ts` | Web Crypto, `sql-formatter`, dynamic `prettier` |
 | Time & Numbers | `timeTools.ts` | `tests/tools/time.test.ts` | `cron-parser` |
-| Network & APIs | `networkTools.ts`, `httpStatusData.ts`, `apiTools.ts` | `tests/tools/network.test.ts` | `ipaddr.js`, native `fetch` / Streams |
-| Images & More | `imageTools.ts`, `hashTools.ts`, `colorTools.ts` | `tests/tools/media.test.ts` | Canvas, `spark-md5`, Web Crypto, `react-markdown`/`remark-gfm` |
+| Network & API | `networkTools.ts`, `httpStatusData.ts`, `apiTools.ts` | `tests/tools/network.test.ts` | `ipaddr.js`, native `fetch` / Streams |
+| Images & Others | `imageTools.ts`, `hashTools.ts`, `colorTools.ts` | `tests/tools/media.test.ts` | Canvas, `spark-md5`, Web Crypto, `react-markdown`/`remark-gfm` |
 
 All pure modules are framework-free. React components import them, map errors through ToolError, and render accessible UI. SEO metadata is updated per route with `useDocumentMeta`.
 

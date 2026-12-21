@@ -30,6 +30,10 @@ Most tools run entirely in your browser. The two exceptions are explicit and cle
 | --- | --- |
 | ![Base64 tool](docs/screenshots/tool-base64.png) | ![Homepage in light mode](docs/screenshots/home-light-desktop.png) |
 
+| Settings | About |
+| --- | --- |
+| ![Settings page](docs/screenshots/settings.png) | ![About page](docs/screenshots/about.png) |
+
 <p align="center">
   <img src="docs/screenshots/home-dark-mobile.png" width="300" alt="DevKit on a mobile viewport" />
 </p>
@@ -38,11 +42,11 @@ Most tools run entirely in your browser. The two exceptions are explicit and cle
 
 - **30 working tools** in six categories — every tool has its own page, input area, output area, copy action, clear action, validation errors and an empty state.
 - **Local-first by default** — formatting, validation, conversion, hashing, image work and token inspection happen in the browser. No content is uploaded to DevKit.
-- **Professional developer UI** — a restrained dark theme (default), a polished light theme, consistent cards and borders, monospace data views and responsive layouts from 360 px phones to wide desktops.
-- **Fast to navigate** — registry-driven homepage, category sidebar, global `Ctrl+K` / `Cmd+K` search with keyboard navigation, favorites and recently used tools stored locally.
+- **Professional developer UI** — a deep-navy dark theme (default) with blue gradient accents, a matching light theme, an illustrated hero, color-coded 5-column tool cards, and populated Recently Used / Favorites / Open Source panels. Responsive from 360 px phones to wide desktops.
+- **Fast to navigate** — registry-driven homepage with 10 featured tools and a View All expansion, a category sidebar, global `Ctrl+K` / `Cmd+K` search with keyboard navigation, favorites and recently used tools (with relative timestamps) stored locally, plus dedicated Settings and About pages.
 - **Bilingual from day one** — English (default) and Simplified Chinese, with all interface copy kept in typed translation resources.
 - **Lazy by design** — every tool is a separate lazy-loaded chunk. Monaco is only loaded on the JSON Formatter page; Prettier is only downloaded when you format JavaScript or CSS.
-- **Open-source ready** — MIT licensed, typed strict TypeScript, 100+ unit tests, Playwright end-to-end tests, CI, issue templates and deployment configs.
+- **Open-source ready** — MIT licensed, typed strict TypeScript, 120+ unit tests, Playwright end-to-end tests, CI, issue templates and deployment configs.
 
 ## The 30 tools
 
@@ -53,31 +57,31 @@ Most tools run entirely in your browser. The two exceptions are explicit and cle
 | JSON & Data | JSON Minifier | Remove insignificant whitespace and report how much was saved. |
 | JSON & Data | JSON Diff | Compare two JSON documents and highlight additions, removals and changes. |
 | JSON & Data | YAML Converter | Convert YAML → JSON or JSON → YAML. |
-| Encoding & Decoding | Base64 Encoder / Decoder | UTF-8 Base64 and unpadded Base64URL, in both directions. |
-| Encoding & Decoding | URL Encoder / Decoder | Percent-encode components or full URIs. |
-| Encoding & Decoding | HTML Entity Converter | Escape and unescape HTML entities safely. |
-| Encoding & Decoding | Unicode Converter | Convert text to `\uXXXX` / `\u{…}` escapes and back. |
-| Encoding & Decoding | JWT Decoder | Inspect JWT header, payload and signature. **Decoding is not signature verification.** |
-| Developer Utilities | UUID Generator | Generate 1–100 cryptographically random UUID v4 values. |
-| Developer Utilities | Regex Tester | Test patterns with flags, matches, capture groups and indices in a time-limited Web Worker. |
-| Developer Utilities | SQL Formatter | Format SQL with dialect, keyword case and indentation options. |
-| Developer Utilities | JavaScript Formatter | Format JavaScript with Prettier, downloaded on demand. |
-| Developer Utilities | CSS Formatter | Beautify CSS with Prettier, downloaded on demand. |
+| Encoding | Base64 Encoder / Decoder | UTF-8 Base64 and unpadded Base64URL, in both directions. |
+| Encoding | URL Encoder / Decoder | Percent-encode components or full URIs. |
+| Encoding | HTML Entity Converter | Escape and unescape HTML entities safely. |
+| Encoding | Unicode Converter | Convert text to `\uXXXX` / `\u{…}` escapes and back. |
+| Encoding | JWT Decoder | Inspect JWT header, payload and signature. **Decoding is not signature verification.** |
+| Development | UUID Generator | Generate 1–100 cryptographically random UUID v4 values. |
+| Development | Regex Tester | Test patterns with flags, matches, capture groups and indices in a time-limited Web Worker. |
+| Development | SQL Formatter | Format SQL with dialect, keyword case and indentation options. |
+| Development | JavaScript Formatter | Format JavaScript with Prettier, downloaded on demand. |
+| Development | CSS Formatter | Beautify CSS with Prettier, downloaded on demand. |
 | Time & Numbers | Timestamp Converter | Convert Unix seconds/milliseconds, dates and ISO strings with locale-aware output. |
 | Time & Numbers | Unix Time | Live Unix clock with an optional custom date and copyable fields. |
 | Time & Numbers | Number Base Converter | Convert arbitrarily large integers between bases 2 and 36. |
 | Time & Numbers | Byte Converter | Convert decimal (KB, MB…) and binary (KiB, MiB…) byte units. |
 | Time & Numbers | Cron Parser | Parse five-field cron expressions and preview the next five runs. |
-| Network & APIs | HTTP Status Lookup | Search common HTTP status codes by number, name or description. |
-| Network & APIs | API Tester | Send HTTP requests from your browser and inspect status, headers, timing and body. **Browser CORS rules still apply and cannot be bypassed.** |
-| Network & APIs | HTTP Header Parser | Turn raw HTTP headers into a table or JSON, with line-numbered errors. |
-| Network & APIs | DNS Lookup | Query A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records via Cloudflare, Google or AliDNS DNS-over-HTTPS. **Queries are sent to the selected provider.** |
-| Network & APIs | IP Calculator | Calculate IPv4 network, broadcast, mask, wildcard, host range and host counts from CIDR. |
-| Images & More | Image Compressor | Compress/resize JPEG, PNG and WebP images locally with a quality slider and download option. |
-| Images & More | Image to Base64 | Turn a JPEG, PNG, WebP, GIF or AVIF image into a Base64 data URL. |
-| Images & More | Hash Generator | Compute MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests locally. |
-| Images & More | Markdown Preview | Safely render GitHub-flavoured Markdown. Raw HTML and remote images are disabled. |
-| Images & More | Color Converter | Convert colors between HEX, RGB, HSL and HSV, with a native color picker. |
+| Network & API | HTTP Status Lookup | Search common HTTP status codes by number, name or description. |
+| Network & API | API Tester | Send HTTP requests from your browser and inspect status, headers, timing and body. **Browser CORS rules still apply and cannot be bypassed.** |
+| Network & API | HTTP Header Parser | Turn raw HTTP headers into a table or JSON, with line-numbered errors. |
+| Network & API | DNS Lookup | Query A, AAAA, CNAME, MX, NS, TXT, SOA and CAA records via Cloudflare, Google or AliDNS DNS-over-HTTPS. **Queries are sent to the selected provider.** |
+| Network & API | IP Calculator | Calculate IPv4 network, broadcast, mask, wildcard, host range and host counts from CIDR. |
+| Images & Others | Image Compressor | Compress/resize JPEG, PNG and WebP images locally with a quality slider and download option. |
+| Images & Others | Image to Base64 | Turn a JPEG, PNG, WebP, GIF or AVIF image into a Base64 data URL. |
+| Images & Others | Hash Generator | Compute MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests locally. |
+| Images & Others | Markdown Preview | Safely render GitHub-flavoured Markdown. Raw HTML and remote images are disabled. |
+| Images & Others | Color Converter | Convert colors between HEX, RGB, HSL and HSV, with a native color picker. |
 
 **Local-first count:** 28 of 30 tools never send input anywhere. API Tester and DNS Lookup make network requests at your explicit request and clearly state where the data goes.
 
@@ -150,7 +154,7 @@ PW_CHANNEL=chrome pnpm test:e2e
 PW_CHANNEL=chromium pnpm test:e2e
 ```
 
-The Playwright configuration starts `pnpm preview` automatically, so run `pnpm build` first (or let the test command reuse an existing server). It fails with a clear message if an unsupported `PW_CHANNEL` value is supplied. Tests cover the homepage, search, themes, language switching, favorites/history, mobile navigation, all 30 routes, and real tool interactions including Monaco, the regex Web Worker, Prettier, image processing, hashing, Markdown safety, mocked API/DNS responses, and XSS/injection checks.
+The Playwright configuration starts `pnpm preview` automatically, so run `pnpm build` first (or let the test command reuse an existing server). It fails with a clear message if an unsupported `PW_CHANNEL` value is supplied. Tests cover the redesigned homepage (10 featured → 30 expanded, populated panels, footer), search, themes, language switching, favorites/history, Settings and About, mobile navigation, all 30 routes, and real tool interactions including Monaco, the regex Web Worker, Prettier, image processing, hashing, Markdown safety, mocked API/DNS responses, and XSS/injection checks.
 
 ### Current verification snapshot
 
@@ -159,10 +163,10 @@ Last verified on **2026-12-22** in this environment (Windows, Node 24.20.0, pnpm
 | Check | Result |
 | --- | --- |
 | `pnpm typecheck` | Pass |
-| `pnpm test` | **9 test files, 118 tests passed** |
+| `pnpm test` | **10 test files, 122 tests passed** |
 | `pnpm build` | Pass |
-| `pnpm test:e2e` | **29 passed, 2 conditionally skipped** (desktop/mobile-only checks) |
-| Real-browser visual QA | Desktop dark/light, mobile, search and tool pages captured with no browser errors or horizontal overflow |
+| `pnpm test:e2e` | **31 passed, 2 conditionally skipped** (desktop/mobile-only checks) |
+| Real-browser visual QA | Desktop dark/light, tablet (768/1024), mobile, search, Settings/About and tool pages captured with no browser errors or horizontal overflow |
 
 See [docs/TESTING.md](docs/TESTING.md) for the test matrix and reproduction commands. Skipped Playwright cases are intentional: the "all 30 routes" sweep runs in the desktop project, and the mobile drawer check runs in the mobile project.
 
@@ -207,9 +211,9 @@ DevKit/
 ├─ public/                 # favicon, robots.txt
 ├─ scripts/                # screenshot and test helper scripts
 ├─ src/
-│  ├─ app/                 # App.tsx, providers, homepage, 404, tool route
+│  ├─ app/                 # App.tsx, providers, homepage, Settings, About, 404, tool route
 │  ├─ components/
-│  │  ├─ common/           # search, logo, theme/language toggles, tool card
+│  │  ├─ common/           # search, logo, theme/language toggles, tool card, hero illustration
 │  │  ├─ editor/           # lazy Monaco wrapper
 │  │  ├─ layout/           # header, sidebar, mobile drawer, footer, shell
 │  │  ├─ tools/            # ToolShell, panels, copy/clear, transform layout
@@ -218,7 +222,7 @@ DevKit/
 │  ├─ i18n/
 │  │  ├─ index.tsx
 │  │  └─ locales/{en,zh-CN}.ts
-│  ├─ lib/                 # cn, clipboard, search, storage, limits, errors, site URLs
+│  ├─ lib/                 # cn, clipboard, search, storage, limits, errors, site URLs, relativeTime
 │  ├─ styles/index.css
 │  ├─ test/setup.ts
 │  ├─ tools/
@@ -228,6 +232,7 @@ DevKit/
 │  │  ├─ time/             # TimestampConverter, UnixTime, NumberBaseConverter, ByteConverter, CronParser, timeTools
 │  │  ├─ network/          # HttpStatusLookup, ApiTester, HttpHeaderParser, DnsLookup, IpCalculator, helpers
 │  │  ├─ media/            # ImageCompressor, ImageToBase64, HashGenerator, MarkdownPreview, ColorConverter, helpers
+│  │  ├─ accents.ts        # per-tool gradient tone mapping for cards and icons
 │  │  ├─ categories.ts
 │  │  ├─ registry.ts       # single source of truth for all 30 tools
 │  │  └─ types.ts
@@ -253,6 +258,8 @@ DevKit/
 ## Architecture in brief
 
 - **Tool registry:** `src/tools/registry.ts` defines every tool's `id`, canonical English name/description, category, path, keywords, icon, privacy mode, status and lazy component. The homepage, category pages, sidebar, global search and router all read from this one registry, so counts and links cannot drift.
+- **Homepage layout:** the dashboard renders 10 featured tools first and expands to all 30 on View All / Explore All Tools. Below the cards, Recently Used, Favorites and Open Source panels reflect locally stored preferences; `src/tools/accents.ts` supplies the color tone for each tool's card and icon.
+- **Preferences:** `src/hooks/useToolPreferences.tsx` stores favorites, recents and recent-used timestamps under `devkit-preferences`; older saved shapes are migrated. The Settings page lets users switch theme/language and clear favorites, history or all preferences.
 - **Lazy loading:** each tool is imported with `React.lazy`; heavy dependencies (Monaco, Prettier, sql-formatter, Markdown renderer, etc.) stay in their own chunks.
 - **Tool shell:** every tool route renders through `ToolRoute` → `ToolShell`, giving consistent breadcrumbs, title/description, privacy notice, lazy fallback, error boundary and recently-used tracking.
 - **Pure logic first:** domain logic lives in category-level helper modules with no React dependency, and is tested directly with Vitest. UI components stay focused on interaction and presentation.

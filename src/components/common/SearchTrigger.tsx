@@ -23,12 +23,12 @@ export function SearchTrigger({ mode = 'bar', className }: SearchTriggerProps) {
         onClick={openSearch}
         aria-label={t('search.triggerAria')}
         className={cn(
-          'grid h-9 w-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden',
+          'grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:hidden',
           className,
         )}
         data-testid="search-trigger-mobile"
       >
-        <Search aria-hidden="true" className="h-4 w-4" />
+        <Search aria-hidden="true" className="h-[18px] w-[18px]" />
       </button>
     );
   }
@@ -39,16 +39,14 @@ export function SearchTrigger({ mode = 'bar', className }: SearchTriggerProps) {
       onClick={openSearch}
       aria-label={`${t('search.triggerAria')} (${shortcut})`}
       className={cn(
-        'hidden h-9 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:border-input hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex',
+        'hidden h-11 w-full max-w-[760px] items-center gap-2.5 rounded-xl border border-border/80 bg-card/70 px-4 text-sm text-muted-foreground shadow-sm transition-colors hover:border-primary/35 hover:bg-card hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex',
         className,
       )}
       data-testid="search-trigger"
     >
-      <Search aria-hidden="true" className="h-4 w-4 shrink-0" />
+      <Search aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
       <span className="truncate">{t('search.trigger')}</span>
-      <kbd className="ml-auto shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground">
-        {shortcut}
-      </kbd>
+      <span className="shrink-0 text-muted-foreground/65">({shortcut})</span>
     </button>
   );
 }

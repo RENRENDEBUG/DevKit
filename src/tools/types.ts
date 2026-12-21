@@ -30,6 +30,8 @@ export interface CategoryDefinition {
   descriptionKey: `categories.${CategoryId}.description`;
   iconClass: string;
   surfaceClass: string;
+  /** Gradient tile classes used for category headers and fallback tool icons. */
+  gradientClass: string;
 }
 
 /** Props passed to every tool page by the tool shell, if a tool needs them. */

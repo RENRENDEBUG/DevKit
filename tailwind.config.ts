@@ -13,6 +13,7 @@ const config: Config = {
       colors: {
         background: 'hsl(var(--background) / <alpha-value>)',
         foreground: 'hsl(var(--foreground) / <alpha-value>)',
+        sidebar: 'hsl(var(--sidebar) / <alpha-value>)',
         card: 'hsl(var(--card) / <alpha-value>)',
         'card-foreground': 'hsl(var(--card-foreground) / <alpha-value>)',
         muted: 'hsl(var(--muted) / <alpha-value>)',

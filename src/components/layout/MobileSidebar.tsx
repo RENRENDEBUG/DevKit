@@ -48,10 +48,10 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
         role="dialog"
         aria-modal="true"
         aria-label={t('nav.mobileNav')}
-        className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] animate-fade-in flex-col border-r border-border bg-card text-card-foreground shadow-2xl"
+        className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] animate-fade-in flex-col border-r border-border bg-sidebar text-foreground shadow-2xl"
         data-testid="mobile-sidebar"
       >
-        <div className="flex h-14 items-center justify-between border-b border-border px-4">
+        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-border/70 px-5">
           <Logo onNavigate={onClose} />
           <Button
             ref={closeRef}

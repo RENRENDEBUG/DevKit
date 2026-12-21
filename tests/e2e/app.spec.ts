@@ -33,8 +33,6 @@ const TOOL_IDS = [
   'color-converter',
 ];
 
-const CATEGORY_IDS = ['json', 'encoding', 'developer', 'time', 'network', 'media'];
-
 async function hasHorizontalOverflow(page: Page): Promise<boolean> {
   return page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -52,7 +50,7 @@ async function openSidebar(page: Page, testInfo: TestInfo) {
 }
 
 test.describe('DevKit application shell', () => {
-  test('homepage renders hero, stats, workspace panels and 30 tool cards', async ({
+  test('homepage renders the hero, workspace panels and expandable tool grid', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -60,19 +58,21 @@ test.describe('DevKit application shell', () => {
 
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'The developer toolbox that respects your privacy.',
-    );
-    await expect(page.getByTestId('tool-card')).toHaveCount(30);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('DevKit');
+    await expect(page.getByText('The Open Source Developer Toolbox', { exact: true })).toBeVisible();
+    await expect(page.getByTestId('tool-card')).toHaveCount(10);
     await expect(page.getByTestId('favorites-section')).toBeVisible();
     await expect(page.getByTestId('recent-section')).toBeVisible();
+    await expect(page.getByTestId('open-source-section')).toBeVisible();
     await expect(page.getByTestId('browse-tools')).toBeVisible();
-    await expect(page.getByTestId('hero-github')).toHaveAttribute('href', /github\.com/);
-    await expect(page.getByTestId('hero-github')).toHaveAttribute('target', '_blank');
+    await expect(page.getByTestId('open-source-button')).toHaveAttribute('href', /github\.com/);
+    await expect(page.getByTestId('open-source-button')).toHaveAttribute('target', '_blank');
 
-    for (const id of CATEGORY_IDS) {
-      await expect(page.locator(`#category-${id}`)).toBeVisible();
-    }
+    const toggle = page.getByTestId('toggle-all-tools');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(page.getByTestId('tool-card')).toHaveCount(30);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 
     expect(await hasHorizontalOverflow(page)).toBe(false);
     expect(pageErrors).toEqual([]);
@@ -81,7 +81,7 @@ test.describe('DevKit application shell', () => {
   test('Ctrl+K opens search, filters results and navigates to a tool', async ({ page }) => {
     await page.goto('/');
     // Wait until React has hydrated and mounted the shortcut listener.
-    await expect(page.getByTestId('tool-card')).toHaveCount(30);
+    await expect(page.getByTestId('tool-card')).toHaveCount(10);
     await page.keyboard.press('Control+K');
 
     const dialog = page.getByTestId('search-dialog');
@@ -166,20 +166,16 @@ test.describe('DevKit application shell', () => {
     await page.goto('/');
     await page.getByTestId('language-toggle').click();
 
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      '尊重你隐私的开发者工具箱。',
-    );
+    await expect(page.getByText('开源开发者工具箱', { exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
-    await expect(page.getByTestId('tool-card')).toHaveCount(30);
+    await expect(page.getByTestId('tool-card')).toHaveCount(10);
 
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      '尊重你隐私的开发者工具箱。',
-    );
+    await expect(page.getByText('开源开发者工具箱', { exact: true })).toBeVisible();
     await expect(page.getByTestId('search-trigger')).toContainText('搜索工具');
   });
 
-  test('favorites and recently used tools are stored and shown on the homepage', async ({
+  test('favorites and recent history persist; history can be cleared from Settings', async ({
     page,
   }) => {
     await page.goto('/');
@@ -211,9 +207,33 @@ test.describe('DevKit application shell', () => {
     await expect(page.getByTestId('favorites-section').getByTestId('compact-tool-item')).toHaveCount(1);
     await expect(page.getByTestId('recent-section').getByTestId('compact-tool-item')).toHaveCount(1);
 
-    await page.getByTestId('clear-recent').click();
-    await expect(recent.getByTestId('compact-tool-item')).toHaveCount(0);
+    await page.goto('/settings');
+    await expect(page.getByTestId('settings-page')).toBeVisible();
+    await expect(page.getByTestId('settings-favorites-count')).toHaveText('1');
+    await expect(page.getByTestId('settings-recent-count')).toHaveText('1');
+
+    await page.getByTestId('settings-clear-history').click();
+    await expect(page.getByTestId('settings-recent-count')).toHaveText('0');
+    await expect(page.getByTestId('settings-favorites-count')).toHaveText('1');
+
+    await page.goto('/');
+    await expect(page.getByTestId('recent-section').getByTestId('compact-tool-item')).toHaveCount(0);
     await expect(page.getByTestId('favorites-section').getByTestId('compact-tool-item')).toHaveCount(1);
+  });
+
+  test('settings and about pages are reachable and switch the theme', async ({ page }) => {
+    await page.goto('/settings');
+    await expect(page.getByTestId('settings-page')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+
+    await page.getByTestId('settings-theme-light').click();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+
+    await page.getByTestId('settings-about-link').click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.getByTestId('about-page')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('About DevKit');
+    await expect(page.getByRole('heading', { name: 'Privacy first' })).toBeVisible();
   });
 
   test('unknown routes show a friendly 404 page with a way home', async ({ page }) => {
@@ -222,7 +242,7 @@ test.describe('DevKit application shell', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
     await page.getByTestId('not-found-home').click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByTestId('tool-card')).toHaveCount(30);
+    await expect(page.getByTestId('tool-card')).toHaveCount(10);
   });
 
   test('mobile navigation drawer opens, navigates and closes', async ({ page }, testInfo) => {
@@ -234,6 +254,7 @@ test.describe('DevKit application shell', () => {
     const drawer = page.getByTestId('mobile-sidebar');
     await expect(drawer).toBeVisible();
     await expect(drawer.getByTestId('nav-category-json')).toBeVisible();
+    await expect(drawer.getByTestId('nav-settings')).toBeVisible();
 
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);

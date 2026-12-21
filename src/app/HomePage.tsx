@@ -1,78 +1,99 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
+  ChevronUp,
   Github,
   History,
   LayoutGrid,
   Star,
 } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
+import { HeroIllustration } from '@/components/common/HeroIllustration';
 import { ToolCard } from '@/components/common/ToolCard';
-import { ClearButton } from '@/components/tools/ClearButton';
-import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { useToolPreferences } from '@/hooks/useToolPreferences';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
+import { formatRelativeTime } from '@/lib/relativeTime';
 import { GITHUB_URL } from '@/lib/site';
 import {
   getCategoryDescription,
   getCategoryName,
   getToolName,
 } from '@/lib/toolText';
-import { categories, getCategoryById } from '@/tools/categories';
+import { getToolTone } from '@/tools/accents';
+import { getCategoryById } from '@/tools/categories';
 import { getToolById, tools } from '@/tools/registry';
 import type { ToolDefinition } from '@/tools/types';
 import { NotFoundPage } from './NotFoundPage';
 
-const LOCAL_TOOL_COUNT = tools.filter((tool) => tool.privacy === 'local').length;
+/** Curated first screen from the DevKit visual direction. */
+const FEATURED_TOOL_IDS = [
+  'json-formatter',
+  'base64',
+  'uuid-generator',
+  'regex-tester',
+  'http-status',
+  'timestamp-converter',
+  'image-compressor',
+  'hash-generator',
+  'markdown-preview',
+  'color-converter',
+];
 
-function CompactToolList({ items }: { items: ToolDefinition[] }) {
+const FEATURED_TOOL_SET = new Set(FEATURED_TOOL_IDS);
+const FEATURED_TOOLS = FEATURED_TOOL_IDS.map((id) => getToolById(id)).filter(
+  (tool): tool is ToolDefinition => Boolean(tool),
+);
+/** Featured tools first, then the rest of the registry in registry order. */
+const HOME_TOOLS = [
+  ...FEATURED_TOOLS,
+  ...tools.filter((tool) => !FEATURED_TOOL_SET.has(tool.id)),
+];
+const INITIAL_TOOL_COUNT = FEATURED_TOOLS.length;
+
+function CompactToolList({
+  items,
+  getMeta,
+}: {
+  items: ToolDefinition[];
+  getMeta?: (tool: ToolDefinition) => string;
+}) {
   const { t } = useI18n();
 
   return (
-    <ul
-      className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background/40"
-      data-testid="compact-tool-list"
-    >
+    <ul className="mt-3 space-y-0.5" data-testid="compact-tool-list">
       {items.map((tool) => {
-        const category = getCategoryById(tool.category);
         const Icon = tool.icon;
+        const tone = getToolTone(tool.id, tool.category);
+        const meta = getMeta?.(tool);
         return (
           <li key={tool.id}>
             <Link
               to={tool.path}
-              className="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              className="group flex items-center gap-2.5 rounded-lg px-2 py-1 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               data-testid="compact-tool-item"
               data-tool-id={tool.id}
             >
               <span
                 className={cn(
-                  'grid h-8 w-8 shrink-0 place-items-center rounded-md',
-                  category?.surfaceClass,
-                  category?.iconClass,
+                  'grid h-8 w-8 shrink-0 place-items-center rounded-lg shadow-md',
+                  tone.tile,
                 )}
               >
                 <Icon aria-hidden="true" className="h-4 w-4" />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-foreground">
-                  {getToolName(tool, t)}
-                </span>
-                {category ? (
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {getCategoryName(category, t)}
-                  </span>
-                ) : null}
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                {getToolName(tool, t)}
               </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100"
-              />
+              {meta ? (
+                <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">
+                  {meta}
+                </span>
+              ) : null}
             </Link>
           </li>
         );
@@ -82,35 +103,31 @@ function CompactToolList({ items }: { items: ToolDefinition[] }) {
 }
 
 function PanelHeader({
-  icon: Icon,
+  icon,
   titleId,
   title,
-  description,
-  actions,
+  action,
 }: {
-  icon: typeof Star;
+  icon: ReactNode;
   titleId: string;
   title: string;
-  description: string;
-  actions?: ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
-          <Icon aria-hidden="true" className="h-4 w-4" />
-        </span>
-        <div className="min-w-0">
-          <h2 id={titleId} className="text-sm font-semibold tracking-tight text-foreground">
-            {title}
-          </h2>
-          <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{description}</p>
-        </div>
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {icon}
+        <h2 id={titleId} className="truncate text-base font-semibold tracking-tight text-foreground">
+          {title}
+        </h2>
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      {action ? <div className="flex shrink-0 items-center">{action}</div> : null}
     </div>
   );
 }
+
+const viewAllButtonClass =
+  'inline-flex items-center gap-1 rounded-md text-xs font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 /**
  * Homepage and category listing. Both routes render from the same registry so
@@ -118,9 +135,12 @@ function PanelHeader({
  */
 export function HomePage() {
   const { categoryId } = useParams<{ categoryId?: string }>();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const location = useLocation();
-  const { favorites, recent, clearRecent } = useToolPreferences();
+  const { favorites, recent, recentUsedAt } = useToolPreferences();
+  const [showAllTools, setShowAllTools] = useState(false);
+  const [showAllRecent, setShowAllRecent] = useState(false);
+  const [showAllFavorites, setShowAllFavorites] = useState(false);
 
   const category = categoryId ? getCategoryById(categoryId) : undefined;
   const invalidCategory = Boolean(categoryId) && !category;
@@ -136,7 +156,7 @@ export function HomePage() {
   const pageTitle = category
     ? `${t('home.categoryHeading', { category: categoryName })} — DevKit`
     : `${t('common.appName')} — ${t('common.tagline')}`;
-  const pageDescription = category ? getCategoryDescription(category, t) : t('home.subtitle');
+  const pageDescription = category ? getCategoryDescription(category, t) : t('home.heroDescription');
 
   useDocumentMeta(pageTitle, pageDescription);
 
@@ -159,44 +179,51 @@ export function HomePage() {
     return <NotFoundPage />;
   }
 
-  const stats = [
-    { label: t('home.statsTools'), value: String(tools.length) },
-    { label: t('home.statsCategories'), value: String(categories.length) },
-    { label: t('home.statsLocal'), value: `${LOCAL_TOOL_COUNT}/${tools.length}` },
-    { label: t('home.statsFree'), value: 'MIT' },
-  ];
+  const CategoryIcon = category?.icon;
+  const now = Date.now();
+  const visibleTools = category
+    ? categoryTools
+    : showAllTools
+      ? HOME_TOOLS
+      : HOME_TOOLS.slice(0, INITIAL_TOOL_COUNT);
+  const totalVisibleCount = category ? categoryTools.length : tools.length;
+  const visibleRecent = showAllRecent ? recentTools : recentTools.slice(0, 3);
+  const visibleFavorites = showAllFavorites ? favoriteTools : favoriteTools.slice(0, 3);
+  const recentMeta = (tool: ToolDefinition) =>
+    formatRelativeTime(recentUsedAt[tool.id] ?? now, now, locale);
 
   return (
     <div>
       {category ? (
-        <section className="border-b border-border">
-          <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <section className="border-b border-border/70">
+          <div className="mx-auto w-full max-w-[1500px] px-4 pb-8 pt-6 sm:px-6 lg:px-8">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex items-center gap-1.5 rounded-md text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
               {t('home.allTools')}
             </Link>
-            <div className="mt-5 flex items-start gap-4">
-              <span
-                className={cn(
-                  'grid h-12 w-12 shrink-0 place-items-center rounded-xl sm:h-14 sm:w-14',
-                  category.surfaceClass,
-                  category.iconClass,
-                )}
-              >
-                <category.icon aria-hidden="true" className="h-6 w-6 sm:h-7 sm:w-7" />
-              </span>
+            <div className="mt-6 flex items-start gap-4">
+              {CategoryIcon && category ? (
+                <span
+                  className={cn(
+                    'grid h-14 w-14 shrink-0 place-items-center rounded-2xl sm:h-16 sm:w-16',
+                    category.gradientClass,
+                  )}
+                >
+                  <CategoryIcon aria-hidden="true" className="h-7 w-7" />
+                </span>
+              ) : null}
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
                   {t('home.categoryKicker')}
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {t('home.categoryHeading', { category: categoryName })}
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                  {getCategoryDescription(category, t)}
+                  {category ? getCategoryDescription(category, t) : ''}
                 </p>
                 <p className="mt-2 text-xs text-muted-foreground">
                   {t('home.categoryDescription', { count: categoryTools.length })}
@@ -206,221 +233,213 @@ export function HomePage() {
           </div>
         </section>
       ) : (
-        <section className="border-b border-border bg-card/30">
-          <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-12 lg:pt-16">
-            <Badge variant="outline" className="gap-2 px-3 py-1 text-xs text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-              {t('home.badge', { tools: tools.length })}
-            </Badge>
-
-            <h1 className="mt-5 max-w-3xl text-balance text-3xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
-              {t('home.title')}
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-              {t('home.subtitle')}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/#all-tools"
-                className={buttonVariants({ variant: 'default' })}
+        <div className="mx-auto w-full max-w-[1500px] px-4 pt-4 sm:px-6 lg:px-8">
+          <section className="hero-panel rounded-[28px] px-6 py-8 sm:px-10 sm:py-9 lg:flex lg:min-h-[280px] lg:items-center lg:justify-between lg:gap-6 lg:px-11 lg:py-3">
+            <div className="relative z-10 max-w-xl lg:max-w-[56%]">
+              <h1
+                aria-label="DevKit"
+                className="text-[54px] font-bold leading-none tracking-[-0.045em] sm:text-6xl lg:text-[82px]"
+              >
+                <span className="text-white">Dev</span>
+                <span className="text-primary">Kit</span>
+              </h1>
+              <p className="mt-5 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                {t('home.heroTagline')}
+              </p>
+              <p className="mt-3 text-sm leading-6 text-slate-400 sm:text-base">
+                {t('home.heroDescription')}
+              </p>
+              <a
+                href="#all-tools"
+                onClick={() => setShowAllTools(true)}
+                className={cn(
+                  buttonVariants({ size: 'lg' }),
+                  'mt-6 h-11 rounded-xl px-6 text-[15px] shadow-lg shadow-primary/25',
+                )}
                 data-testid="browse-tools"
               >
-                <LayoutGrid aria-hidden="true" className="h-4 w-4" />
-                {t('home.browse')}
-              </Link>
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({ variant: 'outline' })}
-                data-testid="hero-github"
-              >
-                <Github aria-hidden="true" className="h-4 w-4" />
-                {t('home.github')}
+                {t('home.explore')}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </a>
             </div>
-
-            <dl className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4">
-              {stats.map((stat) => (
-                <div key={stat.label} className="bg-card px-4 py-4 sm:px-5">
-                  <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                  <dd className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-                    {stat.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+            <div className="pointer-events-none relative hidden flex-1 items-center justify-end lg:flex">
+              <HeroIllustration className="h-[248px] w-auto max-w-full" />
+            </div>
+          </section>
+        </div>
       )}
 
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        {category ? (
-          <>
-            <h2 className="sr-only">{t('home.allTools')}</h2>
-            {categoryTools.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {categoryTools.map((tool) => (
-                  <ToolCard key={tool.id} tool={tool} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState icon={LayoutGrid} title={t('search.noResults')} />
-            )}
-          </>
-        ) : (
-          <>
-            <div className="grid gap-4 lg:grid-cols-2">
-              <section
-                id="favorites"
-                aria-labelledby="favorites-heading"
-                data-testid="favorites-section"
-                className="scroll-mt-20 rounded-xl border border-border bg-card p-4 sm:p-5"
+      <div className="mx-auto w-full max-w-[1500px] px-4 pb-2 pt-4 sm:px-6 lg:px-8">
+        <section id="all-tools" aria-labelledby="all-tools-heading" className="scroll-mt-24">
+          <header className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <LayoutGrid aria-hidden="true" className="h-5 w-5 text-primary" />
+              <h2
+                id="all-tools-heading"
+                className="text-lg font-bold tracking-tight text-foreground sm:text-xl"
               >
-                <PanelHeader
-                  icon={Star}
-                  titleId="favorites-heading"
-                  title={t('home.favoritesTitle')}
-                  description={t('home.favoritesDescription')}
-                  actions={
-                    <Badge variant="secondary" className="tabular-nums" data-testid="favorites-count">
-                      {favoriteTools.length}
-                    </Badge>
-                  }
-                />
-                <div className="mt-4">
-                  {favoriteTools.length > 0 ? (
-                    <div className="max-h-80 overflow-y-auto">
-                      <CompactToolList items={favoriteTools} />
-                    </div>
-                  ) : (
-                    <EmptyState
-                      icon={Star}
-                      title={t('home.favoritesEmptyTitle')}
-                      description={t('home.favoritesEmptyDescription')}
-                      className="border-0 bg-background/30 px-4 py-7"
-                    />
-                  )}
-                </div>
-              </section>
-
-              <section
-                id="recent"
-                aria-labelledby="recent-heading"
-                data-testid="recent-section"
-                className="scroll-mt-20 rounded-xl border border-border bg-card p-4 sm:p-5"
-              >
-                <PanelHeader
-                  icon={History}
-                  titleId="recent-heading"
-                  title={t('home.recentTitle')}
-                  description={t('home.recentDescription')}
-                  actions={
-                    <>
-                      {recentTools.length > 0 ? (
-                        <ClearButton
-                          label={t('home.recentClear')}
-                          onClear={clearRecent}
-                          data-testid="clear-recent"
-                        />
-                      ) : null}
-                      <Badge variant="secondary" className="tabular-nums" data-testid="recent-count">
-                        {recentTools.length}
-                      </Badge>
-                    </>
-                  }
-                />
-                <div className="mt-4">
-                  {recentTools.length > 0 ? (
-                    <div className="max-h-80 overflow-y-auto">
-                      <CompactToolList items={recentTools} />
-                    </div>
-                  ) : (
-                    <EmptyState
-                      icon={History}
-                      title={t('home.recentEmptyTitle')}
-                      description={t('home.recentEmptyDescription')}
-                      className="border-0 bg-background/30 px-4 py-7"
-                    />
-                  )}
-                </div>
-              </section>
+                {t('home.allTools')}
+              </h2>
+              <span className="text-sm font-medium tabular-nums text-muted-foreground">
+                ({totalVisibleCount})
+              </span>
             </div>
 
-            <section id="all-tools" aria-labelledby="all-tools-heading" className="mt-10 scroll-mt-20">
-              <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
-                <div>
-                  <h2
-                    id="all-tools-heading"
-                    className="text-lg font-semibold tracking-tight text-foreground"
-                  >
-                    {t('home.allTools')}
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {t('home.allToolsDescription')}
-                  </p>
-                </div>
-                <span className="text-xs tabular-nums text-muted-foreground">
-                  {t('home.toolCount', { count: tools.length })}
-                </span>
-              </header>
+            {!category ? (
+              <button
+                type="button"
+                onClick={() => setShowAllTools((current) => !current)}
+                aria-expanded={showAllTools}
+                className="inline-flex items-center gap-1.5 rounded-lg px-1 text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                data-testid="toggle-all-tools"
+              >
+                {showAllTools ? t('home.showLess') : t('home.viewAll')}
+                {showAllTools ? (
+                  <ChevronUp aria-hidden="true" className="h-4 w-4" />
+                ) : (
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                )}
+              </button>
+            ) : null}
+          </header>
 
-              <div className="mt-8 space-y-10">
-                {categories.map((item) => {
-                  const categoryToolsForSection = tools.filter(
-                    (tool) => tool.category === item.id,
-                  );
-                  const Icon = item.icon;
-                  return (
-                    <section
-                      key={item.id}
-                      id={`category-${item.id}`}
-                      aria-labelledby={`category-${item.id}-heading`}
-                      className="scroll-mt-20"
+          <div
+            id="all-tools-grid"
+            className="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5"
+          >
+            {visibleTools.map((tool) => (
+              <ToolCard key={tool.id} tool={tool} />
+            ))}
+          </div>
+          {visibleTools.length === 0 ? (
+            <EmptyState icon={LayoutGrid} title={t('search.noResults')} className="mt-6" />
+          ) : null}
+        </section>
+
+        {!category ? (
+          <div className="mt-5 grid gap-4 xl:grid-cols-3">
+            <section
+              id="recent"
+              aria-labelledby="recent-heading"
+              data-testid="recent-section"
+              className="scroll-mt-24 rounded-2xl border border-border/80 bg-card p-4 shadow-card"
+            >
+              <PanelHeader
+                icon={<History aria-hidden="true" className="h-5 w-5 text-primary" />}
+                titleId="recent-heading"
+                title={t('home.recentTitle')}
+                action={
+                  recentTools.length > 3 ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllRecent((current) => !current)}
+                      aria-expanded={showAllRecent}
+                      className={viewAllButtonClass}
+                      data-testid="recent-view-all"
                     >
-                      <div className="mb-3 flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <span
-                            className={cn(
-                              'grid h-8 w-8 shrink-0 place-items-center rounded-lg',
-                              item.surfaceClass,
-                              item.iconClass,
-                            )}
-                          >
-                            <Icon aria-hidden="true" className="h-4 w-4" />
-                          </span>
-                          <h3
-                            id={`category-${item.id}-heading`}
-                            className="truncate text-sm font-semibold tracking-tight text-foreground"
-                          >
-                            {getCategoryName(item, t)}
-                          </h3>
-                          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                            {categoryToolsForSection.length}
-                          </span>
-                        </div>
-                        <Link
-                          to={item.path}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-sm text-xs text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          data-testid={`view-category-${item.id}`}
-                        >
-                          {t('home.viewAll')}
-                          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
-                        </Link>
-                      </div>
-                      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                        {categoryToolsForSection.map((tool) => (
-                          <ToolCard key={tool.id} tool={tool} />
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
+                      {showAllRecent ? t('home.showLess') : t('home.viewAll')}
+                      {showAllRecent ? (
+                        <ChevronUp aria-hidden="true" className="h-3.5 w-3.5" />
+                      ) : (
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  ) : null
+                }
+              />
+              {visibleRecent.length > 0 ? (
+                <CompactToolList items={visibleRecent} getMeta={recentMeta} />
+              ) : (
+                <EmptyState
+                  icon={History}
+                  title={t('home.recentEmptyTitle')}
+                  description={t('home.recentEmptyDescription')}
+                  className="mt-3 border-0 bg-background/20 px-4 py-8"
+                />
+              )}
+            </section>
+
+            <section
+              id="favorites"
+              aria-labelledby="favorites-heading"
+              data-testid="favorites-section"
+              className="scroll-mt-24 rounded-2xl border border-border/80 bg-card p-4 shadow-card"
+            >
+              <PanelHeader
+                icon={<Star aria-hidden="true" className="h-5 w-5 fill-warning text-warning" />}
+                titleId="favorites-heading"
+                title={t('home.favoritesTitle')}
+                action={
+                  favoriteTools.length > 3 ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllFavorites((current) => !current)}
+                      aria-expanded={showAllFavorites}
+                      className={viewAllButtonClass}
+                      data-testid="favorites-view-all"
+                    >
+                      {showAllFavorites ? t('home.showLess') : t('home.viewAll')}
+                      {showAllFavorites ? (
+                        <ChevronUp aria-hidden="true" className="h-3.5 w-3.5" />
+                      ) : (
+                        <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  ) : null
+                }
+              />
+              {visibleFavorites.length > 0 ? (
+                <CompactToolList items={visibleFavorites} />
+              ) : (
+                <EmptyState
+                  icon={Star}
+                  title={t('home.favoritesEmptyTitle')}
+                  description={t('home.favoritesEmptyDescription')}
+                  className="mt-3 border-0 bg-background/20 px-4 py-8"
+                />
+              )}
+            </section>
+
+            <section
+              aria-labelledby="open-source-heading"
+              data-testid="open-source-section"
+              className="flex flex-col rounded-2xl border border-border/80 bg-card p-4 shadow-card"
+            >
+              <PanelHeader
+                icon={<Github aria-hidden="true" className="h-5 w-5 text-foreground" />}
+                titleId="open-source-heading"
+                title={t('home.openSourceTitle')}
+              />
+              <div className="relative mt-3 flex-1 overflow-hidden">
+                <div className="relative z-10 max-w-[68%]">
+                  <p className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                    {t('home.openSourceHeadline')}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                    {t('home.openSourceDescription')}
+                  </p>
+                  <a
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      buttonVariants({ variant: 'secondary', size: 'sm' }),
+                      'mt-5 h-10 rounded-xl px-4 text-xs font-semibold',
+                    )}
+                    data-testid="open-source-button"
+                  >
+                    <Star aria-hidden="true" className="h-4 w-4 fill-current" />
+                    {t('home.github')}
+                  </a>
+                </div>
+                <Github
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-3 right-0 h-32 w-32 text-muted-foreground/15 sm:h-36 sm:w-36"
+                />
               </div>
             </section>
-          </>
-        )}
+          </div>
+        ) : null}
       </div>
     </div>
   );

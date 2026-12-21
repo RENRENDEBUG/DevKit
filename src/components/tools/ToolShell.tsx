@@ -8,6 +8,7 @@ import { useToolPreferences } from '@/hooks/useToolPreferences';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { getCategoryName, getToolDescription, getToolName } from '@/lib/toolText';
+import { getToolTone } from '@/tools/accents';
 import { getCategoryById } from '@/tools/categories';
 import type { ToolDefinition } from '@/tools/types';
 import { ToolErrorBoundary } from './ToolErrorBoundary';
@@ -30,6 +31,7 @@ export function ToolShell({ tool }: ToolShellProps) {
   const Icon = tool.icon;
   const CategoryIcon = category?.icon;
   const ToolComponent = tool.component;
+  const tone = getToolTone(tool.id, tool.category);
 
   useDocumentMeta(`${name} — DevKit`, description);
 
@@ -77,16 +79,15 @@ export function ToolShell({ tool }: ToolShellProps) {
       <header className="flex items-start gap-4">
         <span
           className={cn(
-            'grid h-12 w-12 shrink-0 place-items-center rounded-xl sm:h-14 sm:w-14',
-            category?.surfaceClass,
-            category?.iconClass,
+            'grid h-12 w-12 shrink-0 place-items-center rounded-2xl sm:h-14 sm:w-14',
+            tone.tile,
           )}
         >
           <Icon aria-hidden="true" className="h-6 w-6 sm:h-7 sm:w-7" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {name}
             </h1>
             {category ? (

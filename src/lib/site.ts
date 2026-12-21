@@ -5,4 +5,11 @@ export const GITHUB_URL =
 
 export const SITE_NAME = 'DevKit';
 export const SITE_TAGLINE = 'The Open Source Developer Toolbox';
+export const APP_VERSION = '0.1.0';
 export const TOOL_COUNT = 30;
+
+/** Useful external links derived from the configured GitHub repository. */
+export const DOCUMENTATION_URL = `${GITHUB_URL}#readme`;
+export const CONTRIBUTING_URL = `${GITHUB_URL}/blob/main/CONTRIBUTING.md`;
+export const SUPPORT_URL = `${GITHUB_URL}/issues`;
+export const SECURITY_URL = `${GITHUB_URL}/blob/main/SECURITY.md`;

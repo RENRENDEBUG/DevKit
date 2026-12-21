@@ -11,10 +11,10 @@ This document records how DevKit is tested, the latest verification run, and wha
 | Check | Result |
 | --- | --- |
 | `pnpm typecheck` | Pass (`tsc --noEmit`) |
-| `pnpm test` | **9 files, 118 tests passed** |
+| `pnpm test` | **10 files, 122 tests passed** |
 | `pnpm build` | Pass (Vite 7.1.7; Monaco chunk-size warning expected) |
-| `pnpm test:e2e` | **29 passed, 2 skipped** (desktop + mobile projects) |
-| Visual QA | Screenshots captured with no browser errors and no mobile horizontal overflow |
+| `pnpm test:e2e` | **31 passed, 2 skipped** (desktop + mobile projects) |
+| Visual QA | Screenshots captured with no browser errors; no horizontal overflow at 360, 390, 640, 768, 1024, 1280 or 1536px |
 
 The 2 skipped E2E cases are conditional by design: the "all 30 routes" sweep is skipped in the mobile project, and the mobile navigation drawer check is skipped in the desktop project. Each has equivalent coverage in the other project.
 
@@ -32,8 +32,9 @@ Command: `pnpm test`
 | `tests/tools/time.test.ts` | 14 | timestamp auto/explicit units and errors, fields, BigInt base conversion 2–36, byte decimal/binary conversions, cron fields/next runs/field-count/syntax errors |
 | `tests/tools/network.test.ts` | 20 | status dataset/search/localization, header parsing CRLF/folding/start lines/errors, IPv4 /0 /8 /24 /30 /31 /32 and invalid inputs, domain validation, DoH parsing and mocked fetch for Cloudflare/Google/AliDNS endpoints, API URL normalization, response size limits, JSON pretty-print, mocked fetch headers/body, GET body omission, error mapping |
 | `tests/tools/media.test.ts` | 13 | image type/size validators, output MIME naming, compression math, data URL reading, MD5/SHA vectors, color conversions/parsing/round-trips/invalid inputs |
-| `tests/app/app.test.tsx` | 12 | homepage 30 cards and workspace sections, category filter, tool route + recents, real tool UI, Ctrl+K search flow, Escape/empty state, theme persistence, Chinese switch, favorites toggle, recent history clear, 404s |
-| **Total** | **118** | |
+| `tests/app/app.test.tsx` | 13 | redesigned homepage (10 featured tools, View All expansion to 30, populated recent/favorites panels), category filter, tool route + recents, real tool UI, Ctrl+K search flow, Escape/empty state, theme persistence, Chinese switch, favorites toggle, recent history clear from Settings, Settings/About routes, 404s |
+| `tests/app/relative-time.test.ts` | 3 | recent-time formatting in English and Simplified Chinese, date fallback for timestamps older than 30 days |
+| **Total** | **122** | |
 
 Test design notes:
 
@@ -71,18 +72,19 @@ Projects:
 - **desktop** — desktop viewport; Microsoft Edge locally, bundled Chromium in CI.
 - **mobile** — Pixel 7 emulation in the same browser family; `tests/e2e/tools.spec.ts` is ignored here, while responsive shell tests run in both projects.
 
-### `tests/e2e/app.spec.ts` (10 tests per project)
+### `tests/e2e/app.spec.ts` (11 tests per project)
 
-- Homepage hero, stats, favorites/recent empty panels, 30 cards, six category sections, GitHub link, no horizontal overflow, no page errors.
+- Redesigned homepage: hero title and tagline, 10 featured cards by default, Recently Used / Favorites / Open Source panels, Open Source button target, View All expands to 30 cards, no horizontal overflow, no page errors.
 - Ctrl+K opens search, input is focused, typing filters to Base64, keyboard/selection navigates to the tool.
 - Search trigger click, empty-state message, Escape closes.
 - Category navigation (desktop sidebar or mobile drawer) → 5 cards → tool route.
 - All 30 tool URLs load without 404 or tool error (desktop only).
 - Dark/light switch persists across reload (desktop and mobile).
-- Language switch to Chinese persists across reload.
-- Favorites and recent flows with persistence and Clear history.
-- Unknown route shows 404 and links home.
-- Mobile drawer opens, Escape closes, navigation closes drawer, no overflow (mobile only).
+- Language switch to Chinese persists across reload; the homepage still shows 10 cards.
+- Favorites and recent flows with persistence; history can be cleared from Settings while favorites remain.
+- Settings and About pages are reachable; the Settings theme control updates the document theme and the About link works.
+- Unknown route shows 404 and links home (homepage has 10 cards).
+- Mobile drawer opens, closes with Escape, navigates and closes on selection, no overflow (mobile only).
 
 ### `tests/e2e/tools.spec.ts` (11 tests, desktop project)
 
@@ -103,12 +105,15 @@ Network-dependent UI paths (API Tester actual fetch and DNS Lookup DoH request) 
 ## Manual and visual QA
 
 - Real browser screenshots via `scripts/capture-screenshots.mjs` from the dev server using Microsoft Edge by default (`PW_CHANNEL=chrome|chromium` overrides are supported):
-  - home dark desktop (full and fold), home light desktop,
+  - home dark desktop (full and 1536×1024 fold; page fits the viewport with footer visible), home light desktop,
   - search dialog with "json" results,
   - JSON Formatter with Monaco fetched and formatted output,
   - Base64 tool with real output,
+  - Settings and About pages,
   - mobile fold and mobile navigation drawer.
-- Reviewed visually: dark/light contrast, sidebar category label fit, cards without "in development" badges, tool header/breadcrumb layout, code editor theme, search dialog layering, mobile spacing and overflow.
+- Additional breakpoint checks at 360, 390, 640, 768, 1024, 1280 and 1536px confirmed no horizontal overflow; 768px and 1024px homepage screenshots were reviewed to verify the compact header and search bar.
+- Reviewed visually: dark/light contrast, navy hero illustration, five-column card grid, color-coded tool tiles, sidebar label fit, tool header/breadcrumb layout, code editor theme, search dialog layering, settings/about layout, mobile spacing and overflow.
+- Screenshot seed data (5 favorites and 5 recents with timestamps) is injected only by the screenshot script so documentation shows populated workspace panels. The real app starts empty for new users.
 - Console/page errors are collected by the screenshot script and by Playwright page-error listeners; none were reported in the final runs.
 - Manual Monaco check confirmed: typing JSON yields formatted output, indent switching works, invalid input shows a localized JSON error with line/column, and no browser errors are logged.
 

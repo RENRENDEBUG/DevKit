@@ -30,6 +30,10 @@ DevKit 是一个免费、开源、无账号、无追踪的开发者工具集合�
 | --- | --- |
 | ![Base64 工具](docs/screenshots/tool-base64.png) | ![亮色首页](docs/screenshots/home-light-desktop.png) |
 
+| 设置页 | 关于页 |
+| --- | --- |
+| ![设置页](docs/screenshots/settings.png) | ![关于页](docs/screenshots/about.png) |
+
 <p align="center">
   <img src="docs/screenshots/home-dark-mobile.png" width="300" alt="DevKit 移动端首页" />
 </p>
@@ -38,11 +42,11 @@ DevKit 是一个免费、开源、无账号、无追踪的开发者工具集合�
 
 - **30 个真正可用的工具**：每个工具都有独立 URL 页面、输入区、输出区、复制按钮、清空按钮、错误提示和空状态。
 - **默认本地优先**：格式化、校验、转换、哈希、图片处理、JWT 解码等均在浏览器中完成，内容不会上传给 DevKit。
-- **专业开发者界面**：默认深色主题 + 可切换亮色主题；统一的卡片、边框、圆角与间距；从 360px 手机到宽屏桌面均可用。
-- **高效导航**：首页、分类侧边栏、全局 `Ctrl+K` / `Cmd+K` 搜索、搜索键盘导航、收藏与最近使用（保存在本机）。
+- **专业开发者界面**：默认深海军蓝深色主题 + 蓝色渐变点缀，配套亮色主题；带笔记本插画的 Hero 区、按颜色区分的五列工具卡片、最近使用 / 收藏 / 开源三个面板，以及同步新视觉的页脚。从 360px 手机到宽屏桌面均可用。
+- **高效导航**：首页默认展示 10 个精选工具，可通过 View All 展开全部 30 个；分类侧边栏、全局 `Ctrl+K` / `Cmd+K` 搜索、搜索键盘导航、带相对时间的收藏与最近使用（保存在本机），并新增独立的设置页与关于页。
 - **首发中英双语**：默认英文，可切换简体中文；所有界面文案集中于带类型约束的国际化资源。
 - **按需加载**：每个工具独立懒加载。Monaco 只在 JSON 格式化页面加载；Prettier 只在你格式化 JavaScript / CSS 时下载。
-- **可开源发布**：MIT 许可证、严格的 TypeScript、100+ 单元测试、Playwright 端到端测试、CI、Issue 模板与部署配置。
+- **可开源发布**：MIT 许可证、严格的 TypeScript、120+ 单元测试、Playwright 端到端测试、CI、Issue 模板与部署配置。
 
 ## 30 个工具
 
@@ -53,14 +57,14 @@ DevKit 是一个免费、开源、无账号、无追踪的开发者工具集合�
 4. **JSON 对比** — 比较两份 JSON，高亮新增、删除与修改。
 5. **YAML 转换器** — YAML ↔ JSON 双向转换。
 
-### 编码与解码
+### 编码
 6. **Base64 编码 / 解码** — UTF-8 文本的标准 Base64 与 Base64URL。
 7. **URL 编码 / 解码** — 组件级（`encodeURIComponent`）或完整 URI。
 8. **HTML 实体转换器** — 安全转义与反转义 HTML 实体。
 9. **Unicode 转换器** — 文本与 `\uXXXX` / `\u{…}` 转义互转。
 10. **JWT 解码器** — 查看 Header、Payload 与签名。**解码不等于签名验证。**
 
-### 开发辅助
+### 开发
 11. **UUID 生成器** — 批量生成 1–100 个加密安全的 UUID v4。
 12. **正则表达式测试器** — 支持标志、匹配、捕获组与位置；在带超时的 Web Worker 中执行。
 13. **SQL 格式化** — 支持方言、关键字大小写与缩进选项。
@@ -164,12 +168,12 @@ Playwright 配置会自动执行 `pnpm preview`，所以请先构建，或复用
 | 检查 | 结果 |
 | --- | --- |
 | `pnpm typecheck` | 通过 |
-| `pnpm test` | **9 个测试文件，118 项测试通过** |
+| `pnpm test` | **10 个测试文件，122 项测试通过** |
 | `pnpm build` | 通过 |
-| `pnpm test:e2e` | **29 项通过，2 项按条件跳过** |
-| 真实浏览器截图检查 | 深色 / 亮色桌面、移动端、搜索与工具页，无浏览器报错、无横向溢出 |
+| `pnpm test:e2e` | **31 项通过，2 项按条件跳过** |
+| 真实浏览器截图检查 | 深色 / 亮色桌面、平板（768 / 1024）、移动端、搜索、设置 / 关于与工具页，无浏览器报错、无横向溢出 |
 
-端到端测试覆盖首页、搜索、主题、中英文切换、收藏 / 最近使用、移动端导航、30 个工具路由，以及 Monaco、正则 Worker、Prettier、图片处理、哈希、Markdown 安全、模拟 API / DNS、XSS 防护等真实交互。详细测试矩阵见 [docs/TESTING.md](docs/TESTING.md)。
+端到端测试覆盖新版首页（默认 10 个精选工具并展开到 30 个、面板、页脚）、搜索、主题、中英文切换、收藏 / 最近使用、设置与关于页、移动端导航、30 个工具路由，以及 Monaco、正则 Worker、Prettier、图片处理、哈希、Markdown 安全、模拟 API / DNS、XSS 防护等真实交互。详细测试矩阵见 [docs/TESTING.md](docs/TESTING.md)。
 
 此外，本环境还进行了真实网络冒烟验证，并在 Microsoft Edge 中复测通过：API 测试器成功请求 `https://api.github.com/zen`（HTTP 200）；DNS 查询通过 AliDNS 正常返回 `example.com` 的两条 A 记录。本测试网络无法连通 Cloudflare 与 Google 的 DoH 端点，因此项目额外提供 **AliDNS** 作为第三个服务商；自动化测试使用拦截 / 模拟端点，实际可用性会因网络环境而异。
 
@@ -204,13 +208,13 @@ DevKit/
 ├─ public/                 # favicon、robots.txt
 ├─ scripts/                # 截图脚本
 ├─ src/
-│  ├─ app/                 # App、Providers、首页、404、工具路由
-│  ├─ components/          # layout / common / tools / editor / ui
+│  ├─ app/                 # App、Providers、首页、设置、关于、404、工具路由
+│  ├─ components/          # layout / common（含 HeroIllustration）/ tools / editor / ui
 │  ├─ hooks/               # 主题、搜索、复制、收藏与最近使用
 │  ├─ i18n/                # index.tsx、locales/en.ts、locales/zh-CN.ts
-│  ├─ lib/                 # 搜索算法、存储、剪贴板、限制、错误、链接
+│  ├─ lib/                 # 搜索算法、存储、剪贴板、限制、错误、链接、相对时间
 │  ├─ styles/
-│  ├─ tools/               # 6 个分类、30 个工具、注册表与纯逻辑
+│  ├─ tools/               # 6 个分类、30 个工具、注册表、accents 配色与纯逻辑
 │  └─ main.tsx
 ├─ tests/                  # 单元 / 组件 / 端到端测试
 ├─ CONTRIBUTING.md
@@ -229,8 +233,11 @@ DevKit/
 ## 核心架构
 
 - **统一 Tool Registry**：`src/tools/registry.ts` 定义每个工具的 `id`、英文名称与说明、分类、路径、关键词、图标、隐私模式、状态与懒加载组件。首页、分类页、侧边栏、搜索和路由都读取这一份注册表。
+- **首页仪表盘**：默认展示 10 个精选工具，View All / Explore All Tools 展开全部 30 个；下方最近使用、收藏、开源三个面板读取本机偏好。`src/tools/accents.ts` 为每张工具卡片和图标提供配色；`src/components/common/HeroIllustration.tsx` 是原创 SVG 插画。
+- **本机偏好**：`src/hooks/useToolPreferences.tsx` 在 `devkit-preferences` 中保存收藏、最近使用及 `recentUsedAt` 时间戳并迁移旧数据；设置页可切换主题 / 语言，清空收藏、清空历史或重置全部偏好。
 - **工具独立文件**：每个工具拥有自己的页面组件与逻辑模块，不集中在一个巨大组件中；纯逻辑可脱离 React 单独测试。
 - **懒加载**：所有工具通过 `React.lazy` 按需加载；Monaco、Prettier、sql-formatter、Markdown 渲染等保持在各自分包中。
+- **设置与关于**：`/settings` 管理主题、语言和本机数据；`/about` 展示项目定位、隐私说明、工具与技术栈概览及外部链接。
 - **统一工具外壳**：`ToolRoute` → `ToolShell` 提供面包屑、标题、描述、隐私说明、加载占位、错误边界与最近使用记录。
 - **统一错误模型**：纯逻辑抛出带国际化 key 的 `ToolError`，界面负责翻译，不在逻辑层硬编码用户文案。
 - **注册表驱动路由与搜索**：搜索按名称、本地化名称与描述、关键词、ID 加权排序；支持中英文与多关键词 AND 匹配。

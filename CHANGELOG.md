@@ -4,6 +4,15 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 
 ## [Unreleased]
 
+### Added
+- **Redesigned frontend:** deep-navy dashboard homepage with a blue-gradient illustrated hero (original SVG), lightning-bolt logo, 72px sticky header, 236px desktop sidebar, five-column color-coded tool cards, and Recently Used / Favorites / Open Source panels above a compact footer. The page fits a 1536×1024 fold; light theme, tablet and mobile layouts were restyled to match.
+- **Settings page** (`/settings`): theme and language controls, favorites/recent counts, clear favorites, clear history, reset all preferences, and a privacy link.
+- **About page** (`/about`): project mission, privacy summary, tool/category/stack overview and external project links.
+- **Per-tool tone mapping** (`src/tools/accents.ts`) shared by cards, search, sidebar lists and tool headers; new `HeroIllustration` component.
+- **Recent timestamps:** `recentUsedAt` is stored per tool and rendered as localized relative time (`src/lib/relativeTime.ts`); older preference data is migrated.
+- **Homepage expansion:** 10 featured tools are shown by default; View All / Explore All Tools reveals all 30. `recentUsedAt` drives the Recently Used panel; Settings and About are reachable from the new sidebar while search remains in the header.
+- Additional tests for the homepage expansion, populated panels, Settings/About routes, recent-history clearing and relative-time formatting.
+
 ### Changed
 - Local Playwright end-to-end runs, screenshot capture and visual QA now default to **Microsoft Edge** (`channel: 'msedge'`) instead of Chrome. CI explicitly sets `PW_CHANNEL=chromium` and still uses Playwright's bundled Chromium.
 - `PW_CHANNEL` now accepts `msedge`/`edge` (local default), `chrome`, and `chromium`/`bundled`/`playwright`; invalid values fail fast with a clear error.
@@ -11,6 +20,7 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 - Updated README (English and Chinese), CONTRIBUTING, TESTING, ARCHITECTURE, DECISIONS, issue templates and screenshots for the Edge-based local workflow.
 - Verified the complete suite with Microsoft Edge 159.0.4402.72 locally; CI workflow remains Chromium-based.
 - Re-ran the real-network smoke check in Edge: API Tester → GitHub API returned HTTP 200; DNS Lookup → AliDNS returned two A records for `example.com`; no browser errors.
+- Updated the test suite and documentation for the redesign: 122 Vitest unit/component tests across 10 files and 31 passing Playwright tests (2 conditionally skipped) with Microsoft Edge; README (both languages), ARCHITECTURE, TESTING, DECISIONS and the docs screenshots were refreshed.
 
 ## [0.1.0] — 2026-12-22
 

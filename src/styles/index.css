@@ -4,16 +4,17 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
+    --background: 216 33% 97%;
     --foreground: 222 47% 11%;
+    --sidebar: 0 0% 100%;
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
-    --muted: 214 20% 94%;
+    --muted: 216 28% 93%;
     --muted-foreground: 215 16% 40%;
-    --border: 214 20% 88%;
-    --input: 214 18% 82%;
-    --ring: 217 91% 55%;
-    --primary: 217 91% 52%;
+    --border: 215 24% 88%;
+    --input: 215 20% 82%;
+    --ring: 217 91% 60%;
+    --primary: 217 91% 55%;
     --primary-foreground: 0 0% 100%;
     --accent: 214 95% 95%;
     --accent-foreground: 217 91% 42%;
@@ -24,21 +25,22 @@
   }
 
   .dark {
-    --background: 220 20% 5.5%;
-    --foreground: 213 24% 91%;
-    --card: 220 18% 8.5%;
-    --card-foreground: 213 24% 91%;
-    --muted: 220 14% 13.5%;
-    --muted-foreground: 215 14% 63%;
-    --border: 220 13% 17.5%;
-    --input: 220 13% 24%;
-    --ring: 213 94% 62%;
-    --primary: 213 94% 62%;
-    --primary-foreground: 220 30% 8%;
-    --accent: 215 26% 15%;
-    --accent-foreground: 213 94% 78%;
+    --background: 224 52% 5.7%;
+    --foreground: 214 36% 94%;
+    --sidebar: 225 50% 6.5%;
+    --card: 224 48% 9%;
+    --card-foreground: 214 36% 94%;
+    --muted: 222 34% 14%;
+    --muted-foreground: 216 16% 64%;
+    --border: 222 31% 17.5%;
+    --input: 222 27% 23%;
+    --ring: 217 91% 67%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+    --accent: 220 38% 15%;
+    --accent-foreground: 213 94% 80%;
     --destructive: 0 72% 62%;
-    --success: 142 58% 48%;
+    --success: 152 65% 48%;
     --warning: 38 92% 58%;
   }
 
@@ -54,6 +56,12 @@
   body {
     @apply bg-background text-foreground antialiased;
     min-height: 100vh;
+    background-image: radial-gradient(
+      1100px 520px at 78% -10%,
+      hsl(var(--primary) / 0.1),
+      transparent 65%
+    );
+    background-attachment: fixed;
     font-feature-settings:
       'cv02' 1,
       'cv03' 1,
@@ -92,6 +100,35 @@
 }
 
 @layer components {
+  /* The dark, glowing hero from the DevKit visual identity. It stays dark in
+     both themes, like a marketing banner, while the rest of the app is themed. */
+  .hero-panel {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid hsl(217 72% 54% / 0.22);
+    background:
+      radial-gradient(ellipse 52% 90% at 80% 45%, hsl(217 91% 60% / 0.28), transparent 64%),
+      radial-gradient(ellipse 40% 66% at 100% 0%, hsl(199 95% 60% / 0.14), transparent 68%),
+      linear-gradient(115deg, hsl(224 55% 8%) 0%, hsl(224 50% 9.5%) 50%, hsl(226 52% 12%) 100%);
+    box-shadow:
+      inset 0 1px 0 hsl(210 40% 98% / 0.06),
+      0 24px 70px -36px hsl(217 91% 45% / 0.55);
+  }
+
+  .hero-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(hsl(217 60% 75% / 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(217 60% 75% / 0.045) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: linear-gradient(to right, transparent 0%, black 55%, black 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 55%, black 100%);
+  }
+
   /* Rendered Markdown in the preview tool. Raw HTML is never enabled. */
   .markdown-body {
     @apply text-sm leading-7 text-foreground;

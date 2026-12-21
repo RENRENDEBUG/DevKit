@@ -3,8 +3,8 @@ import { ArrowUpRight, Star } from 'lucide-react';
 import { useToolPreferences } from '@/hooks/useToolPreferences';
 import { useI18n } from '@/i18n';
 import { cn } from '@/lib/cn';
-import { getCategoryName, getToolDescription, getToolName } from '@/lib/toolText';
-import { getCategoryById } from '@/tools/categories';
+import { getToolDescription, getToolName } from '@/lib/toolText';
+import { getToolTone } from '@/tools/accents';
 import type { ToolDefinition } from '@/tools/types';
 
 interface ToolCardProps {
@@ -12,65 +12,53 @@ interface ToolCardProps {
 }
 
 /**
- * Registry-driven tool card used on the homepage, category pages and
- * favorites/recent sections. The star button is a sibling of the link so the
- * whole card is clickable without nesting interactive elements.
+ * Registry-driven tool card used on the homepage and category pages. The star
+ * button is a sibling of the link so the card is clickable without nesting
+ * interactive elements.
  */
 export function ToolCard({ tool }: ToolCardProps) {
   const { t } = useI18n();
   const { isFavorite, toggleFavorite } = useToolPreferences();
-  const category = getCategoryById(tool.category);
   const Icon = tool.icon;
   const favorite = isFavorite(tool.id);
   const name = getToolName(tool, t);
-  const PlannedBadge = tool.status === 'planned';
+  const tone = getToolTone(tool.id, tool.category);
 
   return (
     <article
       data-testid="tool-card"
       data-tool-id={tool.id}
-      className="group relative flex h-full flex-col rounded-xl border border-border bg-card shadow-card transition-colors hover:border-primary/40 hover:bg-muted/10 focus-within:border-primary/60"
+      className="group relative h-full"
     >
       <Link
         to={tool.path}
         aria-label={t('home.openTool', { name })}
-        className="flex h-full flex-col rounded-xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="flex h-full flex-col rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
-        <div className="flex items-start pr-8">
+        <div className="flex items-start">
           <span
             className={cn(
-              'grid h-10 w-10 shrink-0 place-items-center rounded-lg',
-              category?.surfaceClass,
-              category?.iconClass,
+              'grid h-10 w-10 shrink-0 place-items-center rounded-xl shadow-lg',
+              tone.tile,
             )}
           >
-            <Icon aria-hidden="true" className="h-5 w-5" />
+            <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
           </span>
         </div>
 
-        <h3 className="mt-4 pr-4 text-sm font-semibold leading-5 tracking-tight text-card-foreground">
+        <h3 className="mt-3 pr-7 text-[15px] font-semibold leading-5 tracking-tight text-card-foreground">
           {name}
         </h3>
-        <p className="mt-1.5 line-clamp-2 min-h-12 text-sm leading-6 text-muted-foreground">
-          {getToolDescription(tool, t)}
-        </p>
-
-        <div className="mt-auto flex items-center gap-1.5 pt-4 text-[11px] text-muted-foreground">
-          {category ? (
-            <span className="truncate font-medium uppercase tracking-wider">
-              {getCategoryName(category, t)}
-            </span>
-          ) : null}
-          {PlannedBadge ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="truncate text-warning">{t('toolPage.comingSoonBadge')}</span>
-            </>
-          ) : null}
-          <ArrowUpRight
+        <div className="mt-1 flex flex-1 items-end justify-between gap-3">
+          <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+            {getToolDescription(tool, t)}
+          </p>
+          <span
             aria-hidden="true"
-            className="ml-auto h-4 w-4 shrink-0 opacity-50 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
-          />
+            className="mb-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border/80 bg-background/40 text-muted-foreground transition-colors group-hover:border-primary/50 group-hover:bg-primary group-hover:text-primary-foreground"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
         </div>
       </Link>
 
@@ -78,28 +66,19 @@ export function ToolCard({ tool }: ToolCardProps) {
         type="button"
         onClick={() => toggleFavorite(tool.id)}
         aria-label={
-          favorite
-            ? t('home.favoriteRemove', { name })
-            : t('home.favoriteAdd', { name })
+          favorite ? t('home.favoriteRemove', { name }) : t('home.favoriteAdd', { name })
         }
         aria-pressed={favorite}
-        title={
-          favorite
-            ? t('home.favoriteRemove', { name })
-            : t('home.favoriteAdd', { name })
-        }
+        title={favorite ? t('home.favoriteRemove', { name }) : t('home.favoriteAdd', { name })}
         className={cn(
-          'absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'absolute right-2.5 top-2.5 z-10 grid h-7 w-7 place-items-center rounded-lg opacity-0 transition-all duration-150 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 max-sm:opacity-100 [@media(hover:none)]:opacity-100',
           favorite
             ? 'text-warning hover:bg-warning/10'
             : 'text-muted-foreground hover:bg-muted hover:text-warning',
         )}
         data-testid={`favorite-${tool.id}`}
       >
-        <Star
-          aria-hidden="true"
-          className={cn('h-4 w-4', favorite && 'fill-current')}
-        />
+        <Star aria-hidden="true" className={cn('h-4 w-4', favorite && 'fill-current')} />
       </button>
     </article>
   );
