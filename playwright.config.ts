@@ -1,5 +1,33 @@
 import { defineConfig, devices } from '@playwright/test';
 
+type BrowserChannel = 'msedge' | 'chrome' | undefined;
+
+/**
+ * Local runs use Microsoft Edge by default. CI uses Playwright's bundled
+ * Chromium unless a channel is explicitly requested.
+ *
+ * PW_CHANNEL overrides:
+ *   msedge | edge  -> installed Microsoft Edge (local default)
+ *   chrome         -> installed Google Chrome
+ *   chromium       -> Playwright's bundled Chromium (CI default)
+ */
+function resolveBrowserChannel(): BrowserChannel {
+  const requested = process.env.PW_CHANNEL?.trim().toLowerCase();
+  if (!requested) return process.env.CI ? undefined : 'msedge';
+  if (requested === 'msedge' || requested === 'edge') return 'msedge';
+  if (requested === 'chrome') return 'chrome';
+  if (requested === 'chromium' || requested === 'bundled' || requested === 'playwright') {
+    return undefined;
+  }
+  throw new Error(
+    `[DevKit] Unsupported PW_CHANNEL="${process.env.PW_CHANNEL}". Use "msedge" (default locally), "chrome", or "chromium".`,
+  );
+}
+
+const browserChannel = resolveBrowserChannel();
+const desktopDevice =
+  browserChannel === 'msedge' ? devices['Desktop Edge'] : devices['Desktop Chrome'];
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -11,12 +39,12 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    channel: process.env.PW_CHANNEL as 'chrome' | undefined,
+    channel: browserChannel,
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'desktop',
+      use: { ...desktopDevice },
     },
     {
       name: 'mobile',

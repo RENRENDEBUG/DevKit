@@ -142,9 +142,9 @@ This is a lightweight decision log. Each entry records context, the decision, an
 
 ## D17 — Playwright across desktop and a Pixel 7 project
 
-**Decision:** use the bundled Chromium in CI; accelerate local runs with installed Chrome via `PW_CHANNEL=chrome`. App shell tests run in both desktop and mobile projects. Tool interaction tests run only in the desktop project (`testIgnore` for tools.spec.ts in mobile) because the app shell's responsive behaviour is already covered there and the flows are viewport-independent. Tool E2E covers all 30 functions through category-level flows. API and DNS E2E flows intercept requests with `page.route` and return CORS-enabled fake responses, so no external service is required.
+**Decision:** use installed Microsoft Edge for local runs by default (`channel: 'msedge'` when `PW_CHANNEL` is unset outside CI); CI explicitly sets `PW_CHANNEL=chromium` and uses Playwright's bundled Chromium. `PW_CHANNEL` accepts `msedge`/`edge`, `chrome`, or `chromium`/`bundled`/`playwright`; unsupported values fail fast. The desktop project is named `desktop` and selects the `Desktop Edge` Playwright device when Edge is the chosen channel, otherwise `Desktop Chrome`. App shell tests run in both desktop and mobile projects. Tool interaction tests run only in the desktop project (`testIgnore` for tools.spec.ts in mobile) because the app shell's responsive behaviour is already covered there and the flows are viewport-independent. Tool E2E covers all 30 functions through category-level flows. API and DNS E2E flows intercept requests with `page.route` and return CORS-enabled fake responses, so no external service is required.
 
-**Consequences:** 29 tests pass and 2 are conditionally skipped (all-routes sweep in mobile, mobile drawer in desktop). CI stays deterministic and offline-friendly. Live DNS/API provider integration is not part of automated CI; the request/response paths are exercised by unit tests with injected fetch and by browser tests with intercepted endpoints. A manual real-network check on 2026-12-22 succeeded for API Tester → GitHub API (HTTP 200) and DNS Lookup → AliDNS (two A answers); Cloudflare and Google DoH endpoints were unreachable from that network, which led to adding AliDNS as a third provider. Real-provider connectivity remains environment-dependent.
+**Consequences:** 29 tests pass and 2 are conditionally skipped (all-routes sweep in mobile, mobile drawer in desktop). Local contributors need Microsoft Edge, or must install Playwright Chromium and set `PW_CHANNEL=chromium`. CI stays deterministic and offline-friendly. Live DNS/API provider integration is not part of automated CI; the request/response paths are exercised by unit tests with injected fetch and by browser tests with intercepted endpoints. A manual real-network check on 2026-12-22 succeeded for API Tester → GitHub API (HTTP 200) and DNS Lookup → AliDNS (two A answers); Cloudflare and Google DoH endpoints were unreachable from that network, which led to adding AliDNS as a third provider. Real-provider connectivity remains environment-dependent.
 
 ## D18 — Styling and theming choices
 
@@ -156,7 +156,7 @@ This is a lightweight decision log. Each entry records context, the decision, an
 
 **Decision:** commit screenshots and docs (`ARCHITECTURE.md`, `DECISIONS.md`, `TESTING.md`), record the exact last verification environment and counts, include CI, issue templates, PR template and deployment configs. The README is written in English with a companion Simplified Chinese README.
 
-**Consequences:** a contributor can understand and run the project without the original chat context. Docs need updates when test counts or features change; the test snapshot explicitly lists its environment (Windows, Node 24.20.0, pnpm 11.8.0, Chrome 159, 2026-12-22).
+**Consequences:** a contributor can understand and run the project without the original chat context. Docs need updates when test counts or features change; the test snapshot explicitly lists its environment (Windows, Node 24.20.0, pnpm 11.8.0, Microsoft Edge 159.0.4402.72, 2026-12-22).
 
 ## D20 — Known trade-offs left open
 
@@ -165,3 +165,11 @@ This is a lightweight decision log. Each entry records context, the decision, an
 - DNS/API live calls are only manually verifiable in environments with network access.
 - No PWA/offline shell, import/export, additional languages, or formal axe/Lighthouse CI yet.
 - GitHub link uses a placeholder default URL until the repository is published.
+
+## D21 — Local verification browser switched to Microsoft Edge
+
+**Context:** the user reported that Chrome was not working well on their machine and asked to use Microsoft Edge. Edge 159.0.4402.72 is installed, uses the Chromium engine and is supported by Playwright via the `msedge` channel.
+
+**Decision:** make Microsoft Edge the default browser for local Playwright end-to-end runs, the screenshot capture script and local visual QA. Keep CI on Playwright's bundled Chromium (`PW_CHANNEL=chromium` in the workflow) because GitHub-hosted runners do not ship Edge. Support explicit overrides for Edge, Chrome and bundled Chromium and fail clearly on unknown values. Rename the desktop Playwright project from `chromium` to `desktop`, and use the `Desktop Edge` device profile when Edge is selected. Update README, Chinese README, CONTRIBUTING, TESTING, ARCHITECTURE, issue templates, CI comments and screenshots accordingly.
+
+**Consequences:** local runs no longer depend on Chrome. Edge is now required for zero-setup local E2E/screenshot runs; without it, contributors install Playwright Chromium and set `PW_CHANNEL=chromium`. The app itself remains browser-agnostic and unchanged. CI results stay deterministic. Screenshots in `docs/screenshots/` were regenerated with Edge.

@@ -100,7 +100,7 @@ DevKit 是一个免费、开源、无账号、无追踪的开发者工具集合�
 - **Monaco Editor**：仅 JSON 格式化页面按需加载，Worker 本地打包，不使用 CDN
 - **Prettier 3 standalone**：仅在格式化 JS / CSS 时动态导入
 - **工具库**：`yaml`、`he`、`sql-formatter`、`cron-parser`、`ipaddr.js`、`jsonc-parser`、`spark-md5`、`react-markdown`、`remark-gfm`
-- **测试**：Vitest 3 + Testing Library + jsdom，Playwright 1.55（桌面 Chromium 与 Pixel 7 视口）
+- **测试**：Vitest 3 + Testing Library + jsdom，Playwright 1.55（本地默认使用 Microsoft Edge，CI 使用自带 Chromium；桌面与 Pixel 7 视口）
 
 依赖版本已锁定在 `package.json`，并提交 `pnpm-lock.yaml`。架构与取舍见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、[docs/DECISIONS.md](docs/DECISIONS.md)。
 
@@ -110,46 +110,56 @@ DevKit 是一个免费、开源、无账号、无追踪的开发者工具集合�
 
 - Node.js **22.13+**（推荐 Node 24；最低版本由固定的 pnpm 11.8.0 决定）
 - pnpm **11.x**（仓库通过 `packageManager` 固定为 `pnpm@11.8.0`，并在 `pnpm-workspace.yaml` 中配置 `allowBuilds`）
+- **Microsoft Edge**（Chromium 内核）用于默认的本地端到端测试与截图验证。仅运行应用不需要额外浏览器；如果机器没有 Edge，可安装 Playwright 自带 Chromium 并使用 `PW_CHANNEL=chromium`。
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-打开 <http://127.0.0.1:5173/>。
+在 Microsoft Edge 中打开 <http://127.0.0.1:5173/>。
 
 ```bash
 pnpm build      # 类型检查 + 生产构建，输出到 dist/
 pnpm preview    # 在 http://127.0.0.1:4173/ 预览构建产物
 pnpm typecheck  # tsc --noEmit
 pnpm test       # Vitest 单元 / 组件测试
-pnpm test:e2e   # Playwright 端到端测试
+pnpm test:e2e   # Playwright 端到端测试（本地默认使用 Microsoft Edge）
 ```
 
-首次运行端到端测试时可能需要安装浏览器：
+本地端到端测试默认启动已安装的 **Microsoft Edge**（Playwright channel `msedge`）。只要机器有 Edge，就不需要额外下载 Playwright 浏览器。GitHub Actions 运行器没有 Edge，因此 CI 会显式使用 Playwright 自带的 Chromium。
 
 ```bash
-pnpm exec playwright install chromium
-pnpm test:e2e
+pnpm build
+pnpm test:e2e   # 本地：自动使用 Microsoft Edge
 ```
 
-如果本机已有 Chrome，也可以直接使用：
+可用 `PW_CHANNEL` 覆盖浏览器选择：
+
+| `PW_CHANNEL` | 使用的浏览器 |
+| --- | --- |
+| 未设置 | 本地为 Microsoft Edge；CI 为自带 Chromium |
+| `msedge` 或 `edge` | 已安装的 Microsoft Edge |
+| `chrome` | 已安装的 Google Chrome |
+| `chromium` | Playwright 自带 Chromium（首次需运行 `pnpm exec playwright install chromium`） |
 
 ```powershell
-# Windows PowerShell
+# Windows PowerShell 示例
 $env:PW_CHANNEL='chrome'; pnpm test:e2e
+$env:PW_CHANNEL='chromium'; pnpm test:e2e
 ```
 
 ```bash
-# macOS / Linux
+# macOS / Linux 示例
 PW_CHANNEL=chrome pnpm test:e2e
+PW_CHANNEL=chromium pnpm test:e2e
 ```
 
-Playwright 配置会自动执行 `pnpm preview`，所以请先构建，或复用已存在的预览服务器。
+Playwright 配置会自动执行 `pnpm preview`，所以请先构建，或复用已存在的预览服务器。如果 `PW_CHANNEL` 值不受支持，配置会给出明确错误并停止。
 
 ### 当前验证快照
 
-最近一次验证时间：**2026-12-22**（Windows、Node 24.20.0、pnpm 11.8.0、Chrome 159）。
+最近一次验证时间：**2026-12-22**（Windows、Node 24.20.0、pnpm 11.8.0、Microsoft Edge 159.0.4402.72，Playwright channel `msedge`）。
 
 | 检查 | 结果 |
 | --- | --- |
@@ -161,7 +171,7 @@ Playwright 配置会自动执行 `pnpm preview`，所以请先构建，或复用
 
 端到端测试覆盖首页、搜索、主题、中英文切换、收藏 / 最近使用、移动端导航、30 个工具路由，以及 Monaco、正则 Worker、Prettier、图片处理、哈希、Markdown 安全、模拟 API / DNS、XSS 防护等真实交互。详细测试矩阵见 [docs/TESTING.md](docs/TESTING.md)。
 
-此外，本环境还进行了真实网络冒烟验证：API 测试器成功请求 `https://api.github.com/zen`（HTTP 200）；DNS 查询通过 AliDNS 正常返回 `example.com` 的两条 A 记录。本测试网络无法连通 Cloudflare 与 Google 的 DoH 端点，因此项目额外提供 **AliDNS** 作为第三个服务商；自动化测试使用拦截 / 模拟端点，实际可用性会因网络环境而异。
+此外，本环境还进行了真实网络冒烟验证，并在 Microsoft Edge 中复测通过：API 测试器成功请求 `https://api.github.com/zen`（HTTP 200）；DNS 查询通过 AliDNS 正常返回 `example.com` 的两条 A 记录。本测试网络无法连通 Cloudflare 与 Google 的 DoH 端点，因此项目额外提供 **AliDNS** 作为第三个服务商；自动化测试使用拦截 / 模拟端点，实际可用性会因网络环境而异。
 
 ## 隐私与安全
 

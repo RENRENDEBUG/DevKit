@@ -5,8 +5,8 @@ This document records how DevKit is tested, the latest verification run, and wha
 ## Last verified snapshot
 
 - **Date:** 2026-12-22
-- **Environment:** Windows, Node.js 24.20.0, pnpm 11.8.0, Google Chrome 159 (Playwright `channel: chrome`), production build served by `vite preview`
-- **Commands:** `pnpm typecheck`, `pnpm test`, `pnpm build`, `PW_CHANNEL=chrome pnpm test:e2e`, plus the visual screenshot script against the dev server
+- **Environment:** Windows, Node.js 24.20.0, pnpm 11.8.0, Microsoft Edge 159.0.4402.72 (Playwright `channel: msedge`), production build served by `vite preview`
+- **Commands:** `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e` (local default: Microsoft Edge), plus the visual screenshot script against the dev server
 
 | Check | Result |
 | --- | --- |
@@ -46,16 +46,30 @@ Test design notes:
 Command:
 
 ```bash
-pnpm exec playwright install chromium   # once, or use PW_CHANNEL=chrome with local Chrome
+# Local default: installed Microsoft Edge (no Playwright browser download needed)
 pnpm build
 pnpm test:e2e
 ```
 
-Config: `playwright.config.ts` starts `pnpm preview` at `http://127.0.0.1:4173`, reuses an existing server locally, runs retries in CI only, and collects a trace/screenshot on failure.
+Browser selection via `PW_CHANNEL`:
+
+| Value | Browser |
+| --- | --- |
+| unset | Microsoft Edge locally; bundled Chromium in CI |
+| `msedge` / `edge` | Installed Microsoft Edge |
+| `chrome` | Installed Google Chrome |
+| `chromium` | Playwright's bundled Chromium (`pnpm exec playwright install chromium` once) |
+
+```powershell
+$env:PW_CHANNEL='chrome'; pnpm test:e2e
+$env:PW_CHANNEL='chromium'; pnpm test:e2e
+```
+
+Config: `playwright.config.ts` starts `pnpm preview` at `http://127.0.0.1:4173`, reuses an existing server locally, runs retries in CI only, and collects a trace/screenshot on failure. Local runs default to Edge (`channel: 'msedge'`) and use the `Desktop Edge` Playwright device; CI explicitly sets `PW_CHANNEL=chromium` and uses the bundled Chromium with `Desktop Chrome`. The previous `chromium` project was renamed to **desktop** to avoid implying a specific browser. Unsupported `PW_CHANNEL` values fail fast with a clear configuration error.
 
 Projects:
-- **chromium** — Desktop Chrome.
-- **mobile** — Pixel 7; `tests/e2e/tools.spec.ts` is ignored here, while responsive shell tests run in both projects.
+- **desktop** — desktop viewport; Microsoft Edge locally, bundled Chromium in CI.
+- **mobile** — Pixel 7 emulation in the same browser family; `tests/e2e/tools.spec.ts` is ignored here, while responsive shell tests run in both projects.
 
 ### `tests/e2e/app.spec.ts` (10 tests per project)
 
@@ -88,7 +102,7 @@ Network-dependent UI paths (API Tester actual fetch and DNS Lookup DoH request) 
 
 ## Manual and visual QA
 
-- Real browser screenshots via `scripts/capture-screenshots.mjs` from the dev server using Chrome:
+- Real browser screenshots via `scripts/capture-screenshots.mjs` from the dev server using Microsoft Edge by default (`PW_CHANNEL=chrome|chromium` overrides are supported):
   - home dark desktop (full and fold), home light desktop,
   - search dialog with "json" results,
   - JSON Formatter with Monaco fetched and formatted output,
@@ -100,7 +114,7 @@ Network-dependent UI paths (API Tester actual fetch and DNS Lookup DoH request) 
 
 ## Manual real-network check
 
-In addition to the mocked automated flows, a manual browser check was run on 2026-12-22 against the dev server with real network access:
+In addition to the mocked automated flows, a manual browser check was run against the dev server with real network access and re-confirmed in Microsoft Edge 159.0.4402.72 on 2026-12-22 after switching the default browser:
 
 | Flow | Result |
 | --- | --- |
@@ -115,7 +129,7 @@ This is why the provider list is Cloudflare, Google and AliDNS. Real-provider re
 - **Live external DNS and API provider calls** are not part of automated tests; they depend on network access, CORS policies and provider availability. Deterministic mocks exercise the request and rendering paths. A manual check can use `example.com` in DNS Lookup (AliDNS worked in this environment) and any CORS-enabled URL in API Tester from a network-connected browser.
 - **Image Compression** unit tests cover validation/math/naming, while full Canvas encoding is covered by one small PNG E2E flow; large photos and every browser codec combination are not exhaustively tested.
 - **Accessibility** is implemented with semantic HTML, labels, focus management and reduced-motion support, but no automated axe/Lighthouse audit is wired into CI yet.
-- **Cross-browser** automated runs use Chromium. Firefox and WebKit are not in the CI matrix; the APIs used (fetch, Canvas, Clipboard fallback, Web Crypto, Workers) are supported by current evergreen browsers, but this is not automatically verified.
+- **Cross-browser** automated runs use Chromium-family browsers: Microsoft Edge locally and bundled Chromium in CI. Firefox and WebKit are not in the CI matrix; the APIs used (fetch, Canvas, Clipboard fallback, Web Crypto, Workers) are supported by current evergreen browsers, but this is not automatically verified.
 - **Visual regression** snapshots are not compared pixel-by-pixel; screenshots are for documentation/manual review.
 - **Real-host deployment** (Vercel/Netlify rewrites) was not exercised against live platform accounts; configs are provided and reviewed.
 
@@ -128,12 +142,16 @@ pnpm typecheck
 pnpm test
 pnpm build
 
-$env:PW_CHANNEL='chrome'
+# local default: Microsoft Edge
 pnpm test:e2e
 
-# optional visual QA (needs the dev server running)
+# optional browser overrides
+$env:PW_CHANNEL='chrome'; pnpm test:e2e
+$env:PW_CHANNEL='chromium'; pnpm test:e2e   # after: pnpm exec playwright install chromium
+
+# optional visual QA (needs the dev server running; uses Edge by default)
 pnpm dev   # in another terminal
 node scripts/capture-screenshots.mjs
 ```
 
-For CI, `allowBuilds` for esbuild is configured in `pnpm-workspace.yaml`; Playwright installs its bundled Chromium and does not set `PW_CHANNEL`. See `.github/workflows/ci.yml`.
+For CI, `allowBuilds` for esbuild is configured in `pnpm-workspace.yaml`; the Playwright job sets `PW_CHANNEL=chromium`, installs its bundled Chromium and runs the same tests without requiring Edge. See `.github/workflows/ci.yml`.

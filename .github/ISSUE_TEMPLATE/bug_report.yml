@@ -44,8 +44,8 @@ body:
     attributes:
       label: Browser
       options:
+        - Microsoft Edge
         - Chrome / Chromium
-        - Edge
         - Firefox
         - Safari
         - Other / not sure
@@ -55,7 +55,7 @@ body:
     id: environment
     attributes:
       label: OS, browser version and DevKit version
-      placeholder: "Windows 11, Chrome 159, DevKit 0.1.0"
+      placeholder: "Windows 11, Edge 159, DevKit 0.1.0"
     validations:
       required: true
   - type: textarea

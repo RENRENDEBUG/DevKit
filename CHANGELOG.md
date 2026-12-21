@@ -2,6 +2,16 @@
 
 All notable changes to DevKit are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project aims to follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- Local Playwright end-to-end runs, screenshot capture and visual QA now default to **Microsoft Edge** (`channel: 'msedge'`) instead of Chrome. CI explicitly sets `PW_CHANNEL=chromium` and still uses Playwright's bundled Chromium.
+- `PW_CHANNEL` now accepts `msedge`/`edge` (local default), `chrome`, and `chromium`/`bundled`/`playwright`; invalid values fail fast with a clear error.
+- Renamed the desktop Playwright project from `chromium` to `desktop`; it uses the `Desktop Edge` device profile when Edge is selected.
+- Updated README (English and Chinese), CONTRIBUTING, TESTING, ARCHITECTURE, DECISIONS, issue templates and screenshots for the Edge-based local workflow.
+- Verified the complete suite with Microsoft Edge 159.0.4402.72 locally; CI workflow remains Chromium-based.
+- Re-ran the real-network smoke check in Edge: API Tester → GitHub API returned HTTP 200; DNS Lookup → AliDNS returned two A records for `example.com`; no browser errors.
+
 ## [0.1.0] — 2026-12-22
 
 The first public-ready release ships all 30 tools in six categories, the full bilingual interface, favorites/history, SEO basics, documentation, tests and CI.

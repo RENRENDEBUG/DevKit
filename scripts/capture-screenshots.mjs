@@ -4,19 +4,36 @@
  * Usage:
  *   node scripts/capture-screenshots.mjs [baseURL]
  *
- * Set PW_CHANNEL=chrome to use an installed Chrome instead of Playwright's
- * bundled Chromium (useful when no browser download is available).
+ * Uses installed Microsoft Edge by default. Override with PW_CHANNEL:
+ *   msedge | edge  -> Microsoft Edge (default)
+ *   chrome         -> Google Chrome
+ *   chromium       -> Playwright's bundled Chromium
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 const baseURL = process.argv[2] ?? process.env.DEVKIT_URL ?? 'http://127.0.0.1:5173';
 const outDir = 'docs/screenshots';
-const channel = process.env.PW_CHANNEL;
+
+const requestedChannel = (process.env.PW_CHANNEL ?? '').trim().toLowerCase();
+let browserChannel;
+if (!requestedChannel || requestedChannel === 'msedge' || requestedChannel === 'edge') {
+  browserChannel = 'msedge';
+} else if (requestedChannel === 'chrome') {
+  browserChannel = 'chrome';
+} else if (['chromium', 'bundled', 'playwright'].includes(requestedChannel)) {
+  browserChannel = undefined;
+} else {
+  throw new Error(
+    `[DevKit] Unsupported PW_CHANNEL="${process.env.PW_CHANNEL}". Use "msedge" (default), "chrome", or "chromium".`,
+  );
+}
+const channelName = browserChannel ?? 'chromium (bundled)';
 
 await mkdir(outDir, { recursive: true });
 
-const browser = await chromium.launch({ channel: channel || undefined });
+const browser = await chromium.launch({ channel: browserChannel });
+console.log(`Browser: ${channelName} ${browser.version()}`);
 const errors = [];
 
 async function newPage(viewport) {

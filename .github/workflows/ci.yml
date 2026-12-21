@@ -46,6 +46,10 @@ jobs:
   e2e:
     name: Playwright end-to-end
     runs-on: ubuntu-latest
+    env:
+      # Local runs default to Microsoft Edge; GitHub runners do not ship Edge,
+      # so CI explicitly uses Playwright's bundled Chromium.
+      PW_CHANNEL: chromium
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -245,8 +245,8 @@ Additional local limits: regex pattern 500 chars; Markdown 100,000 chars; JWT in
 
 - **Pure logic tests** (`tests/tools/*.test.ts`) cover parsers, formatters, convertors, validators, diffing, crypto helpers, IP math, image helper math and API/DNS response handling. Network helpers accept injectable fetch implementations so tests use mocked Responses; no live requests are needed.
 - **App tests** (`tests/app/app.test.tsx`) render the real provider stack inside `MemoryRouter` and exercise homepage registry counts, category filtering, search (Ctrl+K, typing, Escape, empty state), theme and language persistence, favorites, recents, Clear, tool routes and 404.
-- **E2E tests** (`tests/e2e/app.spec.ts`, `tests/e2e/tools.spec.ts`) run the production build via Playwright preview. Desktop Chromium covers app shell and all tool flows; a Pixel 7 project covers responsive shell checks. `tools.spec.ts` is ignored on mobile because its flows are viewport-independent and already covered on desktop. API/DNS E2E flows use Playwright route interception with CORS headers instead of real external calls. No real DNS/API provider access is required for CI.
-- **Visual QA** uses `scripts/capture-screenshots.mjs` against the dev server with installed Chrome; screenshots are checked into `docs/screenshots/` for documentation. Manual review checks dark/light contrast, spacing, mobile overflow and focus states.
+- **E2E tests** (`tests/e2e/app.spec.ts`, `tests/e2e/tools.spec.ts`) run the production build via Playwright preview. A desktop project (Microsoft Edge locally via `PW_CHANNEL=msedge` default; bundled Chromium in CI via `PW_CHANNEL=chromium`) covers the app shell and all tool flows; a Pixel 7 project covers responsive shell checks in the same browser family. `tools.spec.ts` is ignored on mobile because its flows are viewport-independent and already covered on desktop. API/DNS E2E flows use Playwright route interception with CORS headers instead of real external calls. No real DNS/API provider access is required for CI.
+- **Visual QA** uses `scripts/capture-screenshots.mjs` against the dev server with installed Microsoft Edge by default (`PW_CHANNEL=chrome|chromium` can override it); screenshots are checked into `docs/screenshots/` for documentation. Manual review checks dark/light contrast, spacing, mobile overflow and focus states.
 
 ## Performance notes
 
@@ -266,7 +266,7 @@ Additional local limits: regex pattern 500 chars; Markdown 100,000 chars; JWT in
 
 CI (`.github/workflows/ci.yml`) has two jobs:
 1. typecheck → unit tests → build.
-2. install Chromium, build, run Playwright; upload the report if it fails.
+2. install Chromium, build, run Playwright with `PW_CHANNEL=chromium`; upload the report if it fails. Local developers get Microsoft Edge by default instead.
 
 ## Future architecture improvements
 

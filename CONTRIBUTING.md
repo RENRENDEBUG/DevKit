@@ -22,15 +22,21 @@ pnpm test
 pnpm build
 ```
 
-End-to-end tests use Playwright:
+End-to-end tests use Playwright. Local runs default to the installed **Microsoft Edge**; CI and machines without Edge use Playwright's bundled Chromium:
 
 ```bash
-pnpm exec playwright install chromium   # first run only
 pnpm build
-pnpm test:e2e
+pnpm test:e2e   # Microsoft Edge locally
 ```
 
-If Chrome is already installed, set `PW_CHANNEL=chrome` (PowerShell: `$env:PW_CHANNEL='chrome'; pnpm test:e2e`).
+Override the browser with `PW_CHANNEL=msedge | chrome | chromium`. For example, to use bundled Chromium:
+
+```bash
+pnpm exec playwright install chromium   # once
+PW_CHANNEL=chromium pnpm test:e2e
+```
+
+PowerShell: `$env:PW_CHANNEL='chromium'; pnpm test:e2e` (or set `PW_CHANNEL` to `chrome` or `msedge`).
 
 The Playwright config starts `pnpm preview` automatically and uses port 4173. The development server runs at <http://127.0.0.1:5173/>.
 

@@ -91,7 +91,7 @@ Most tools run entirely in your browser. The two exceptions are explicit and cle
 - **Monaco Editor 0.52** — lazy-loaded only for the JSON Formatter, with workers bundled locally (no CDN)
 - **Prettier 3** standalone + parser plugins — dynamically imported for JS/CSS formatting
 - **Tool libraries:** `yaml`, `he`, `sql-formatter`, `cron-parser`, `ipaddr.js`, `jsonc-parser`, `spark-md5`, `react-markdown`, `remark-gfm`
-- **Testing:** Vitest 3 + Testing Library + jsdom, and Playwright 1.55 with Chromium (desktop + Pixel 7 viewports)
+- **Testing:** Vitest 3 + Testing Library + jsdom, and Playwright 1.55 (Microsoft Edge locally, bundled Chromium in CI; desktop + Pixel 7 viewports)
 
 All versions are pinned in `package.json`; the lockfile is committed. Decisions and trade-offs are recorded in [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -101,6 +101,7 @@ All versions are pinned in `package.json`; the lockfile is committed. Decisions 
 
 - Node.js **22.13+** (Node 24 recommended; this is the minimum required by the pinned pnpm 11.8.0)
 - pnpm **11.x** — this repository pins `pnpm@11.8.0` via `packageManager` and uses `allowBuilds` in `pnpm-workspace.yaml`
+- **Microsoft Edge** (Chromium) for the default local end-to-end and screenshot runs. No browser is required just to run the app. If Edge is unavailable, install Playwright's Chromium and use `PW_CHANNEL=chromium` (see below).
 
 ### Install and run
 
@@ -109,40 +110,51 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://127.0.0.1:5173/>.
+Open <http://127.0.0.1:5173/> in Microsoft Edge.
 
 ```bash
 pnpm build      # type-check and build the production bundle to dist/
 pnpm preview    # serve dist/ at http://127.0.0.1:4173/
 pnpm typecheck  # tsc --noEmit
 pnpm test       # Vitest unit + component tests
-pnpm test:e2e   # Playwright end-to-end tests (requires a browser)
+pnpm test:e2e   # Playwright E2E (Microsoft Edge locally by default)
 ```
 
 ### End-to-end tests
 
-The first time you run Playwright you may need its bundled browser:
+Local end-to-end runs launch the installed **Microsoft Edge** by default (Playwright channel `msedge`). No Playwright browser download is needed on a machine with Edge. GitHub Actions runners do not ship Edge, so CI explicitly uses Playwright's bundled Chromium instead.
 
 ```bash
-pnpm exec playwright install chromium
-pnpm test:e2e
+pnpm build
+pnpm test:e2e   # local: uses Microsoft Edge
 ```
 
-If you already have Google Chrome installed, you can use it instead of downloading Chromium:
+Browser selection can be overridden with `PW_CHANNEL`:
 
-```bash
-# macOS / Linux
-PW_CHANNEL=chrome pnpm test:e2e
+| `PW_CHANNEL` | Browser |
+| --- | --- |
+| unset | Microsoft Edge locally; bundled Chromium in CI |
+| `msedge` or `edge` | Installed Microsoft Edge |
+| `chrome` | Installed Google Chrome |
+| `chromium` | Playwright's bundled Chromium (run `pnpm exec playwright install chromium` once) |
 
-# Windows PowerShell
+```powershell
+# Windows PowerShell examples
 $env:PW_CHANNEL='chrome'; pnpm test:e2e
+$env:PW_CHANNEL='chromium'; pnpm test:e2e
 ```
 
-The Playwright configuration starts `pnpm preview` automatically, so run `pnpm build` first (or let the test command reuse an existing server). Tests cover the homepage, search, themes, language switching, favorites/history, mobile navigation, all 30 routes, and real tool interactions including Monaco, the regex Web Worker, Prettier, image processing, hashing, Markdown safety, mocked API/DNS responses, and XSS/injection checks.
+```bash
+# macOS / Linux examples
+PW_CHANNEL=chrome pnpm test:e2e
+PW_CHANNEL=chromium pnpm test:e2e
+```
+
+The Playwright configuration starts `pnpm preview` automatically, so run `pnpm build` first (or let the test command reuse an existing server). It fails with a clear message if an unsupported `PW_CHANNEL` value is supplied. Tests cover the homepage, search, themes, language switching, favorites/history, mobile navigation, all 30 routes, and real tool interactions including Monaco, the regex Web Worker, Prettier, image processing, hashing, Markdown safety, mocked API/DNS responses, and XSS/injection checks.
 
 ### Current verification snapshot
 
-Last verified on **2026-12-22** in this environment (Windows, Node 24.20.0, pnpm 11.8.0, Chrome 159):
+Last verified on **2026-12-22** in this environment (Windows, Node 24.20.0, pnpm 11.8.0, Microsoft Edge 159.0.4402.72 via Playwright channel `msedge`):
 
 | Check | Result |
 | --- | --- |
@@ -154,7 +166,7 @@ Last verified on **2026-12-22** in this environment (Windows, Node 24.20.0, pnpm
 
 See [docs/TESTING.md](docs/TESTING.md) for the test matrix and reproduction commands. Skipped Playwright cases are intentional: the "all 30 routes" sweep runs in the desktop project, and the mobile drawer check runs in the mobile project.
 
-A real-network smoke check was also performed from this environment: API Tester successfully called `https://api.github.com/zen` (HTTP 200), and DNS Lookup returned two A records for `example.com` through AliDNS. The Cloudflare and Google DoH endpoints were unreachable from this test network, which is why **AliDNS** is offered as a third provider. Automated tests use intercepted/mocked endpoints, so provider availability may vary in your network.
+A real-network smoke check was also performed from this environment and re-confirmed in Microsoft Edge: API Tester successfully called `https://api.github.com/zen` (HTTP 200), and DNS Lookup returned two A records for `example.com` through AliDNS. The Cloudflare and Google DoH endpoints were unreachable from this test network, which is why **AliDNS** is offered as a third provider. Automated tests use intercepted/mocked endpoints, so provider availability may vary in your network.
 
 ## Privacy and security
 
