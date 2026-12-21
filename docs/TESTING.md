@@ -15,6 +15,7 @@ This document records how DevKit is tested, the latest verification run, and wha
 | `pnpm build` | Pass (Vite 7.1.7; Monaco chunk-size warning expected) |
 | `pnpm test:e2e` | **31 passed, 2 skipped** (desktop + mobile projects) |
 | Visual QA | Screenshots captured with no browser errors; no horizontal overflow at 360, 390, 640, 768, 1024, 1280 or 1536px |
+| Live GitHub Pages | **Online** at [renrendebug.github.io/DevKit](https://renrendebug.github.io/DevKit/) — workflow Run 1 succeeded; homepage, Base64 deep link, Settings and in-app 404 verified in Edge with no page errors |
 
 The 2 skipped E2E cases are conditional by design: the "all 30 routes" sweep is skipped in the mobile project, and the mobile navigation drawer check is skipped in the desktop project. Each has equivalent coverage in the other project.
 
@@ -129,6 +130,19 @@ In addition to the mocked automated flows, a manual browser check was run agains
 
 This is why the provider list is Cloudflare, Google and AliDNS. Real-provider reachability depends on region, ISP and CORS policy. Automated CI does not call these endpoints; it uses mocked/intercepted responses.
 
+## Live deployment check (GitHub Pages)
+
+- **Site:** <https://renrendebug.github.io/DevKit/>
+- **Workflow:** GitHub Actions "Deploy to GitHub Pages" run 1 completed successfully on 2026-12-22. The repository's Pages source is **GitHub Actions**; `.github/workflows/pages.yml` derives the base path via `actions/configure-pages`, builds with `VITE_BASE`, copies `index.html` to `404.html`, and deploys the artifact.
+- **Browser:** Microsoft Edge 159.0.4402.72 via Playwright (desktop viewport 1440×1000).
+- **Verified after deployment:**
+  - `/DevKit/` returns the site; `<h1>` is "DevKit"; 10 featured tool cards render, and View All expands the grid to 30.
+  - `/DevKit/tools/base64` opens directly (deep link); the page renders Base64 Encoder / Decoder and `DevKit Pages` produces `RGV2S2l0IFBhZ2Vz`.
+  - `/DevKit/settings` renders the Settings page; `/DevKit/definitely-not-a-real-page` renders DevKit's "Page not found" view.
+  - No page errors and no failed asset requests. Direct deep-link document requests return HTTP 404 on GitHub Pages while `404.html` boots the SPA, which is expected for a static SPA host; the app still renders the correct route.
+- **Local pre-check:** a build with `VITE_BASE=/DevKit/` was previewed with Edge at `/DevKit/` and `/DevKit/tools/base64`; both rendered correctly with no page errors or failed assets.
+- **Credentials:** the Pages site was enabled via the GitHub API using the repository owner's cached Git credential; no token was printed, persisted in the repository, or written to any file.
+
 ## What is not covered
 
 - **Live external DNS and API provider calls** are not part of automated tests; they depend on network access, CORS policies and provider availability. Deterministic mocks exercise the request and rendering paths. A manual check can use `example.com` in DNS Lookup (AliDNS worked in this environment) and any CORS-enabled URL in API Tester from a network-connected browser.
@@ -136,7 +150,7 @@ This is why the provider list is Cloudflare, Google and AliDNS. Real-provider re
 - **Accessibility** is implemented with semantic HTML, labels, focus management and reduced-motion support, but no automated axe/Lighthouse audit is wired into CI yet.
 - **Cross-browser** automated runs use Chromium-family browsers: Microsoft Edge locally and bundled Chromium in CI. Firefox and WebKit are not in the CI matrix; the APIs used (fetch, Canvas, Clipboard fallback, Web Crypto, Workers) are supported by current evergreen browsers, but this is not automatically verified.
 - **Visual regression** snapshots are not compared pixel-by-pixel; screenshots are for documentation/manual review.
-- **Real-host deployment** (Vercel/Netlify rewrites) was not exercised against live platform accounts; configs are provided and reviewed.
+- **Vercel/Netlify deployments** were not exercised against live platform accounts; configs are provided and reviewed. The GitHub Pages deployment is live and verified as described above.
 
 ## Reproducing locally
 

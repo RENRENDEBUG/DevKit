@@ -167,6 +167,7 @@ Last verified on **2026-12-22** in this environment (Windows, Node 24.20.0, pnpm
 | `pnpm build` | Pass |
 | `pnpm test:e2e` | **31 passed, 2 conditionally skipped** (desktop/mobile-only checks) |
 | Real-browser visual QA | Desktop dark/light, tablet (768/1024), mobile, search, Settings/About and tool pages captured with no browser errors or horizontal overflow |
+| Live GitHub Pages | **Online** at [renrendebug.github.io/DevKit](https://renrendebug.github.io/DevKit/) — homepage (10 → 30 cards), Base64 deep link, Settings and in-app 404 verified in Edge; no page errors |
 
 See [docs/TESTING.md](docs/TESTING.md) for the test matrix and reproduction commands. Skipped Playwright cases are intentional: the "all 30 routes" sweep runs in the desktop project, and the mobile drawer check runs in the mobile project.
 

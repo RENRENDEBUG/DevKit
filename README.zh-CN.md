@@ -172,6 +172,7 @@ Playwright 配置会自动执行 `pnpm preview`，所以请先构建，或复用
 | `pnpm build` | 通过 |
 | `pnpm test:e2e` | **31 项通过，2 项按条件跳过** |
 | 真实浏览器截图检查 | 深色 / 亮色桌面、平板（768 / 1024）、移动端、搜索、设置 / 关于与工具页，无浏览器报错、无横向溢出 |
+| 线上 GitHub Pages | **已上线**：[renrendebug.github.io/DevKit](https://renrendebug.github.io/DevKit/)；用 Edge 验证了首页（10 个卡片展开到 30 个）、Base64 深层链接、设置页与应用内 404，无页面报错 |
 
 端到端测试覆盖新版首页（默认 10 个精选工具并展开到 30 个、面板、页脚）、搜索、主题、中英文切换、收藏 / 最近使用、设置与关于页、移动端导航、30 个工具路由，以及 Monaco、正则 Worker、Prettier、图片处理、哈希、Markdown 安全、模拟 API / DNS、XSS 防护等真实交互。详细测试矩阵见 [docs/TESTING.md](docs/TESTING.md)。
 
