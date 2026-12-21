@@ -272,18 +272,18 @@ For a deeper walkthrough, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 The production build is a static site in `dist/`. The app uses `BrowserRouter`, so the host must serve `index.html` for client-side routes (`/tools/:slug` and `/category/:category`).
 
-- **Vercel:** `vercel.json` is included. Import the repository, and Vercel will run `pnpm build` and publish `dist/`. It rewrites `/tools/*` and `/category/*` to `index.html`.
+- **Vercel:** `vercel.json` is included. Import the repository, and Vercel will run `pnpm build` and publish `dist/`. A catch-all rewrite serves `index.html`, so direct visits to tool, category, Settings and About URLs work (and unknown URLs show the app's own 404 page).
 - **Netlify:** `netlify.toml` is included with a `/* → /index.html` (200) redirect, Node 22 and pnpm build settings.
-- **Other static hosts:** build with `pnpm build`, upload `dist/`, and add an SPA fallback for `/tools/*` and `/category/*` to `/index.html`.
+- **Other static hosts:** build with `pnpm build`, upload `dist/`, and add an SPA fallback from all unknown paths to `/index.html`.
 - **Subpath hosting / GitHub Pages-style URLs:** set `VITE_BASE=/your-subpath/` at build time. The router basename follows Vite's base. For hosts without rewrite rules, also serve `index.html` as the 404 document for deep links.
 - **No environment variables are required to build.** Optional variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_GITHUB_URL` | `https://github.com/devkit-tools/devkit` | Target of the header, homepage, sidebar and footer GitHub links. **Set this to your real repository before publishing.** |
+| `VITE_GITHUB_URL` | `https://github.com/RENRENDEBUG/DevKit` | Target of the header, homepage, sidebar and footer GitHub links. Override it if you publish a fork. |
 | `VITE_BASE` | `/` | Public base path (reverse proxy subpath, GitHub Pages project sites). |
 
-Copy `.env.example` to `.env.local` to override them locally. The default GitHub URL is a placeholder and is not affiliated with an existing repository.
+Copy `.env.example` to `.env.local` to override them locally. The default GitHub URL points to the project repository, [RENRENDEBUG/DevKit](https://github.com/RENRENDEBUG/DevKit).
 
 ## What is intentionally out of scope
 

@@ -5,6 +5,7 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 ## [Unreleased]
 
 ### Added
+- **Published repository metadata:** project/GitHub links and `package.json` repository metadata now point to `https://github.com/RENRENDEBUG/DevKit`; `.env.example` and deployment docs use the real repository as the default and remain overridable via `VITE_GITHUB_URL`.
 - **Redesigned frontend:** deep-navy dashboard homepage with a blue-gradient illustrated hero (original SVG), lightning-bolt logo, 72px sticky header, 236px desktop sidebar, five-column color-coded tool cards, and Recently Used / Favorites / Open Source panels above a compact footer. The page fits a 1536×1024 fold; light theme, tablet and mobile layouts were restyled to match.
 - **Settings page** (`/settings`): theme and language controls, favorites/recent counts, clear favorites, clear history, reset all preferences, and a privacy link.
 - **About page** (`/about`): project mission, privacy summary, tool/category/stack overview and external project links.
@@ -21,6 +22,7 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 - Verified the complete suite with Microsoft Edge 159.0.4402.72 locally; CI workflow remains Chromium-based.
 - Re-ran the real-network smoke check in Edge: API Tester → GitHub API returned HTTP 200; DNS Lookup → AliDNS returned two A records for `example.com`; no browser errors.
 - Updated the test suite and documentation for the redesign: 122 Vitest unit/component tests across 10 files and 31 passing Playwright tests (2 conditionally skipped) with Microsoft Edge; README (both languages), ARCHITECTURE, TESTING, DECISIONS and the docs screenshots were refreshed.
+- Vercel deployment now uses a catch-all SPA rewrite to `index.html`, so direct visits to `/settings` and `/about` (and the app's 404 page) work in production instead of requiring the old `/tools/*`/`/category/*`-only rewrites.
 
 ## [0.1.0] — 2026-12-22
 

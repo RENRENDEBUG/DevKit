@@ -164,7 +164,7 @@ This is a lightweight decision log. Each entry records context, the decision, an
 - `cron-parser` 4.9.0 is deprecated upstream.
 - DNS/API live calls are only manually verifiable in environments with network access.
 - No PWA/offline shell, import/export, additional languages, or formal axe/Lighthouse CI yet.
-- GitHub link uses a placeholder default URL until the repository is published.
+- ~~GitHub link uses a placeholder default URL until the repository is published.~~ Resolved: the default now points to `https://github.com/RENRENDEBUG/DevKit` (still overridable through `VITE_GITHUB_URL`).
 
 ## D21 — Local verification browser switched to Microsoft Edge
 

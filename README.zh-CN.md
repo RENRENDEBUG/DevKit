@@ -248,18 +248,18 @@ DevKit/
 
 生产构建是 `dist/` 中的静态站点。项目使用 `BrowserRouter`，因此托管平台需要把 `/tools/:slug` 与 `/category/:category` 重写到 `index.html`。
 
-- **Vercel**：仓库已包含 `vercel.json`，导入仓库后会自动执行 `pnpm build`、发布 `dist/`，并重写工具与分类路由。
+- **Vercel**：仓库已包含 `vercel.json`，导入仓库后会自动执行 `pnpm build`、发布 `dist/`。所有未知路径统一回退到 `index.html`，因此直接访问工具、分类、设置和关于页的 URL 都能正常加载，未知地址也会显示应用自己的 404 页面。
 - **Netlify**：仓库已包含 `netlify.toml`，配置了 `/* → /index.html`（200）、Node 22 与 pnpm 构建。
-- **其他静态托管**：执行 `pnpm build` 上传 `dist/`，并为 `/tools/*`、`/category/*` 配置 SPA 回退到 `/index.html`。
+- **其他静态托管**：执行 `pnpm build` 上传 `dist/`，并将所有未知路径配置为 SPA 回退到 `/index.html`。
 - **子路径部署 / GitHub Pages 风格地址**：构建时设置 `VITE_BASE=/your-subpath/`；路由 basename 会跟随 Vite base。若平台不支持重写，请同时让 404 页面返回 `index.html`。
 - **构建不依赖环境变量**。可选变量：
 
 | 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `VITE_GITHUB_URL` | `https://github.com/devkit-tools/devkit` | 顶部、首页、侧边栏、页脚的 GitHub 链接目标。**发布前请改为你的真实仓库地址。** |
+| `VITE_GITHUB_URL` | `https://github.com/RENRENDEBUG/DevKit` | 顶部、首页、侧边栏、页脚的 GitHub 链接目标。发布 Fork 时可覆盖此值。 |
 | `VITE_BASE` | `/` | 公开访问的基础路径（反向代理子路径、GitHub Pages 项目站点）。 |
 
-本地可将 `.env.example` 复制为 `.env.local` 覆盖。默认 GitHub 地址是占位地址，并不代表已存在对应仓库。
+本地可将 `.env.example` 复制为 `.env.local` 覆盖。默认 GitHub 地址指向本项目的公开仓库 [RENRENDEBUG/DevKit](https://github.com/RENRENDEBUG/DevKit)。
 
 ## 有意不做的范围
 

@@ -3,6 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "description": "DevKit — The Open Source Developer Toolbox. 30 privacy-friendly developer tools that run in your browser.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RENRENDEBUG/DevKit.git"
+  },
+  "homepage": "https://github.com/RENRENDEBUG/DevKit#readme",
+  "bugs": {
+    "url": "https://github.com/RENRENDEBUG/DevKit/issues"
+  },
   "type": "module",
   "license": "MIT",
   "keywords": [
