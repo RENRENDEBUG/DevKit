@@ -160,3 +160,5 @@ node scripts/capture-screenshots.mjs
 ```
 
 For CI, `allowBuilds` for esbuild is configured in `pnpm-workspace.yaml`; the Playwright job sets `PW_CHANNEL=chromium`, installs its bundled Chromium and runs the same tests without requiring Edge. See `.github/workflows/ci.yml`.
+
+CI runners are pinned to `ubuntu-24.04` (decision D23): `ubuntu-latest` now resolves to Ubuntu 26.04, which Playwright 1.55.1 does not support, so `playwright install --with-deps chromium` fails before any test runs. Upgrade Playwright before moving the workflow back to `ubuntu-latest`.

@@ -15,7 +15,10 @@ permissions:
 jobs:
   test:
     name: Typecheck, unit tests and build
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest now resolves to Ubuntu 26.04, which Playwright
+    # 1.55.1 does not officially support. Move back to ubuntu-latest after
+    # upgrading Playwright (see docs/DECISIONS.md D23).
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,7 +48,8 @@ jobs:
 
   e2e:
     name: Playwright end-to-end
-    runs-on: ubuntu-latest
+    # Pinned for the same Playwright 1.55.1 / Ubuntu 26.04 reason as above.
+    runs-on: ubuntu-24.04
     env:
       # Local runs default to Microsoft Edge; GitHub runners do not ship Edge,
       # so CI explicitly uses Playwright's bundled Chromium.

@@ -185,3 +185,11 @@ The redesign also adds: relative "used" timestamps (`recentUsedAt` in `devkit-pr
 This decision deliberately supersedes the "no decorative gradients" part of D18: gradients are now used for the hero background, logo and tool/category icon tiles, but remain decorative and are never the sole carrier of meaning or text contrast.
 
 **Consequences:** visual QA must consider both themes and tablet/mobile breakpoints; screenshots were regenerated with Edge. The implementation is an original interpretation of the reference, not a pixel-identical copy: real tool names/descriptions can truncate in cards, and existing features such as Settings/About and preference controls remain. The test snapshot is now 122 unit tests across 10 files and 31 passing E2E tests (2 skipped). The dark navy theme is the default; the light theme is kept in sync through the same CSS tokens.
+
+## D23 — CI runner pinned to Ubuntu 24.04 for Playwright 1.55.1
+
+**Context:** after the repository was published, the first GitHub Actions run for `main` (commit `4b34c70`) passed the typecheck/unit/build job but failed the Playwright E2E job. The job annotation pointed to the **Install Chromium** step (`playwright install --with-deps chromium`) exiting with code 1. `ubuntu-latest` now resolves to Ubuntu 26.04. Playwright 1.55.1 only marks Ubuntu 20.04, 22.04 and 24.04 as officially supported; on 26.04 its host-platform detection returns an unsupported platform, so installing system browser dependencies fails before tests start. Local Edge/Chromium runs are unaffected.
+
+**Decision:** pin both GitHub Actions jobs to `ubuntu-24.04` while keeping Playwright pinned at 1.55.1. Document the reason in the workflow comments, TESTING and this decision. Upgrade Playwright in a separate dependency change, then reconsider `ubuntu-latest`.
+
+**Consequences:** CI browser jobs can install Chromium and run the existing E2E suite again. Ubuntu 24.04 must remain available on GitHub-hosted runners; once Playwright is upgraded, check 26.04 support and remove the pin. The Node 20 deprecation warnings on actions/checkout@v4, setup-node@v4, upload-artifact@v4 and pnpm/action-setup@v4 are separate non-failing warnings; Dependabot has opened upgrade PRs for them.

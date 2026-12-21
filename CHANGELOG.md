@@ -24,6 +24,9 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 - Updated the test suite and documentation for the redesign: 122 Vitest unit/component tests across 10 files and 31 passing Playwright tests (2 conditionally skipped) with Microsoft Edge; README (both languages), ARCHITECTURE, TESTING, DECISIONS and the docs screenshots were refreshed.
 - Vercel deployment now uses a catch-all SPA rewrite to `index.html`, so direct visits to `/settings` and `/about` (and the app's 404 page) work in production instead of requiring the old `/tools/*`/`/category/*`-only rewrites.
 
+### Fixed
+- CI: pinned both GitHub Actions jobs to `ubuntu-24.04` because `ubuntu-latest` now resolves to Ubuntu 26.04, which Playwright 1.55.1 does not support; the E2E job previously failed at `playwright install --with-deps chromium` before running tests. Playwright upgrade is tracked as the longer-term fix (D23).
+
 ## [0.1.0] — 2026-12-22
 
 The first public-ready release ships all 30 tools in six categories, the full bilingual interface, favorites/history, SEO basics, documentation, tests and CI.
