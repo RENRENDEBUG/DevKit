@@ -5,6 +5,7 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 ## [Unreleased]
 
 ### Added
+- **GitHub Pages deployment:** `.github/workflows/pages.yml` builds the site with the derived Pages base path (`/DevKit/`), adds a `404.html` SPA fallback, and deploys on every push to `main`. The public site is live at <https://renrendebug.github.io/DevKit/>; READMEs and package metadata link to it.
 - **Published repository metadata:** project/GitHub links and `package.json` repository metadata now point to `https://github.com/RENRENDEBUG/DevKit`; `.env.example` and deployment docs use the real repository as the default and remain overridable via `VITE_GITHUB_URL`.
 - **Redesigned frontend:** deep-navy dashboard homepage with a blue-gradient illustrated hero (original SVG), lightning-bolt logo, 72px sticky header, 236px desktop sidebar, five-column color-coded tool cards, and Recently Used / Favorites / Open Source panels above a compact footer. The page fits a 1536×1024 fold; light theme, tablet and mobile layouts were restyled to match.
 - **Settings page** (`/settings`): theme and language controls, favorites/recent counts, clear favorites, clear history, reset all preferences, and a privacy link.

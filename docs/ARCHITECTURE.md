@@ -271,14 +271,17 @@ Additional local limits: regex pattern 500 chars; Markdown 100,000 chars; JWT in
 
 ## Deployment
 
-`pnpm build` runs `tsc --noEmit` then produces `dist/`. Hosts must serve `index.html` for `/tools/*` and `/category/*`:
-- `vercel.json` rewrites those two SPA route families to `index.html`.
+`pnpm build` runs `tsc --noEmit` then produces `dist/`. Hosts must serve `index.html` for client-side routes:
+- The public site is deployed to GitHub Pages at <https://renrendebug.github.io/DevKit/> by `.github/workflows/pages.yml`. `actions/configure-pages` supplies the repository base path (`/DevKit/`), the build receives it as `VITE_BASE`, `index.html` is copied to `404.html` for deep links, and the artifact is uploaded and deployed on every push to `main`. Pages uses GitHub Actions as its source.
+- `vercel.json` rewrites all unknown paths to `index.html`, covering tools, categories, Settings, About and the in-app 404 page.
 - `netlify.toml` redirects `/*` to `/index.html` with status 200 after static files are considered.
-- For subpath deployments use `VITE_BASE`. The router basename follows it. Static hosts without rewrite support need a 404 fallback that returns `index.html`.
+- For manual subpath deployments use `VITE_BASE`. The router basename follows it. Static hosts without rewrite support need a 404 fallback that returns `index.html`.
 
-CI (`.github/workflows/ci.yml`) has two jobs:
+CI (`.github/workflows/ci.yml`) has two jobs, both pinned to `ubuntu-24.04` (D23):
 1. typecheck → unit tests → build.
 2. install Chromium, build, run Playwright with `PW_CHANNEL=chromium`; upload the report if it fails. Local developers get Microsoft Edge by default instead.
+
+A separate GitHub Pages workflow (`.github/workflows/pages.yml`) builds with the derived subpath base and deploys the static artifact. It uses current Node-24 action majors and does not run Playwright.
 
 ## Future architecture improvements
 

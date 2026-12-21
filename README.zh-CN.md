@@ -9,7 +9,7 @@
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org)
   [![Vite 7](https://img.shields.io/badge/Vite-7-646cff.svg)](https://vite.dev)
 
-  **[English](README.md) · 简体中文**
+  **[在线体验](https://renrendebug.github.io/DevKit/) · [English](README.md) · 简体中文**
 </div>
 
 ---
@@ -246,12 +246,13 @@ DevKit/
 
 ## 部署
 
-生产构建是 `dist/` 中的静态站点。项目使用 `BrowserRouter`，因此托管平台需要把 `/tools/:slug` 与 `/category/:category` 重写到 `index.html`。
+生产构建是 `dist/` 中的静态站点。项目使用 `BrowserRouter`，因此托管平台需要把前端路由回退到 `index.html`。项目已上线：<https://renrendebug.github.io/DevKit/>。
 
+- **GitHub Pages（当前线上站点）**：<https://renrendebug.github.io/DevKit/>。`.github/workflows/pages.yml` 会自动使用仓库的 Pages 基础路径（`/DevKit/`）构建，把 `index.html` 复制为 `404.html` 以支持静态托管下的深层链接，并在每次推送到 `main` 时自动部署。仓库的 Pages 发布源已设置为 **GitHub Actions**。如果你是 Fork 本项目，需要先在 Settings → Pages → Build and deployment → Source 中选择 GitHub Actions 一次，工作流才能部署。
 - **Vercel**：仓库已包含 `vercel.json`，导入仓库后会自动执行 `pnpm build`、发布 `dist/`。所有未知路径统一回退到 `index.html`，因此直接访问工具、分类、设置和关于页的 URL 都能正常加载，未知地址也会显示应用自己的 404 页面。
 - **Netlify**：仓库已包含 `netlify.toml`，配置了 `/* → /index.html`（200）、Node 22 与 pnpm 构建。
 - **其他静态托管**：执行 `pnpm build` 上传 `dist/`，并将所有未知路径配置为 SPA 回退到 `/index.html`。
-- **子路径部署 / GitHub Pages 风格地址**：构建时设置 `VITE_BASE=/your-subpath/`；路由 basename 会跟随 Vite base。若平台不支持重写，请同时让 404 页面返回 `index.html`。
+- **子路径部署 / GitHub Pages 风格地址**：构建时设置 `VITE_BASE=/your-subpath/`（Pages 工作流会自动推导）；路由 basename 会跟随 Vite base。若平台不支持重写，请同时让 404 页面返回 `index.html`。
 - **构建不依赖环境变量**。可选变量：
 
 | 变量 | 默认值 | 说明 |

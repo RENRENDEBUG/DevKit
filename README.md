@@ -9,7 +9,7 @@
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org)
   [![Vite 7](https://img.shields.io/badge/Vite-7-646cff.svg)](https://vite.dev)
 
-  **[English](README.md) · [简体中文](README.zh-CN.md)**
+  **[Live Demo](https://renrendebug.github.io/DevKit/) · [English](README.md) · [简体中文](README.zh-CN.md)**
 </div>
 
 ---
@@ -270,12 +270,13 @@ For a deeper walkthrough, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Deployment
 
-The production build is a static site in `dist/`. The app uses `BrowserRouter`, so the host must serve `index.html` for client-side routes (`/tools/:slug` and `/category/:category`).
+The production build is a static site in `dist/`. The app uses `BrowserRouter`, so the host must serve `index.html` for client-side routes. The project is live at <https://renrendebug.github.io/DevKit/>.
 
+- **GitHub Pages (live):** <https://renrendebug.github.io/DevKit/>. `.github/workflows/pages.yml` builds with the repository's Pages base path (`/DevKit/`), copies `index.html` to `404.html` so deep links resolve on this static host, and deploys on every push to `main`. Pages is configured to use **GitHub Actions** as its source. For a fork, enable Settings → Pages → Build and deployment → Source → GitHub Actions once before the workflow can deploy.
 - **Vercel:** `vercel.json` is included. Import the repository, and Vercel will run `pnpm build` and publish `dist/`. A catch-all rewrite serves `index.html`, so direct visits to tool, category, Settings and About URLs work (and unknown URLs show the app's own 404 page).
 - **Netlify:** `netlify.toml` is included with a `/* → /index.html` (200) redirect, Node 22 and pnpm build settings.
 - **Other static hosts:** build with `pnpm build`, upload `dist/`, and add an SPA fallback from all unknown paths to `/index.html`.
-- **Subpath hosting / GitHub Pages-style URLs:** set `VITE_BASE=/your-subpath/` at build time. The router basename follows Vite's base. For hosts without rewrite rules, also serve `index.html` as the 404 document for deep links.
+- **Subpath hosting / GitHub Pages-style URLs:** set `VITE_BASE=/your-subpath/` at build time (the Pages workflow derives it automatically). The router basename follows Vite's base. For hosts without rewrite rules, also serve `index.html` as the 404 document for deep links.
 - **No environment variables are required to build.** Optional variables:
 
 | Variable | Default | Purpose |
