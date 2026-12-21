@@ -1,4 +1,10 @@
 <div align="center">
+
+  [![Live Demo](https://img.shields.io/badge/LIVE_DEMO-Open_DevKit-2f81f7?style=for-the-badge)](https://renrendebug.github.io/DevKit/)
+
+  **👉 Open the live app: [https://renrendebug.github.io/DevKit/](https://renrendebug.github.io/DevKit/)**<br />
+  No install, no account — open the link and use all 30 tools.
+
   <img src="public/favicon.svg" width="76" height="76" alt="DevKit logo" />
   <h1>DevKit</h1>
   <p><strong>The Open Source Developer Toolbox</strong></p>
@@ -9,14 +15,18 @@
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org)
   [![Vite 7](https://img.shields.io/badge/Vite-7-646cff.svg)](https://vite.dev)
 
-  **[Live Demo](https://renrendebug.github.io/DevKit/) · [English](README.md) · [简体中文](README.zh-CN.md)**
+  **[English](README.md) · [简体中文](README.zh-CN.md)**
 </div>
 
 ---
 
-DevKit is a free, open-source collection of 30 everyday engineering tools. It is designed for developers who want a fast, focused utility site without accounts, uploads, telemetry or paywalls.
+**30 tools. One link. Nothing to install.**
 
-Most tools run entirely in your browser. The two exceptions are explicit and clearly labelled: **API Tester** sends the request you configure directly to the URL you enter, and **DNS Lookup** sends your query to the DNS-over-HTTPS provider you select. There is no DevKit backend and no DevKit proxy.
+DevKit is a free, open-source developer toolbox for everyday engineering tasks: JSON formatting and validation, encoding and decoding, timestamps, network lookups, images, hashes, colors, Markdown and more. Every tool has its own URL with a focused input → output workflow, copy and clear actions, validation errors and empty states. The interface ships in a deep-navy dark theme (default) with a matching light theme, in English and Simplified Chinese.
+
+**Privacy is the default.** 28 of the 30 tools run entirely in your browser. The two exceptions are explicit and clearly labelled: **API Tester** sends the request you configure directly to the URL you enter, and **DNS Lookup** sends your query to the DNS-over-HTTPS provider you select. There is no DevKit backend and no DevKit proxy.
+
+**Quick links:** [Use online](https://renrendebug.github.io/DevKit/) · [Highlights](#highlights) · [The 30 tools](#the-30-tools) · [Run locally](#getting-started) · [Deploy your own](#deployment) · [Contributing](#contributing)
 
 ## Screenshots
 

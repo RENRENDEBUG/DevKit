@@ -24,6 +24,7 @@ All notable changes to DevKit are documented here. The format is based on [Keep 
 - Re-ran the real-network smoke check in Edge: API Tester → GitHub API returned HTTP 200; DNS Lookup → AliDNS returned two A records for `example.com`; no browser errors.
 - Updated the test suite and documentation for the redesign: 122 Vitest unit/component tests across 10 files and 31 passing Playwright tests (2 conditionally skipped) with Microsoft Edge; README (both languages), ARCHITECTURE, TESTING, DECISIONS and the docs screenshots were refreshed.
 - Vercel deployment now uses a catch-all SPA rewrite to `index.html`, so direct visits to `/settings` and `/about` (and the app's 404 page) work in production instead of requiring the old `/tools/*`/`/category/*`-only rewrites.
+- Improved the GitHub landing page: both READMEs now lead with a Live Demo badge and the full public URL, followed by a tighter value/privacy introduction and quick links. The GitHub repository description, Website link and Topics now describe and point to the live app.
 
 ### Fixed
 - CI: pinned both GitHub Actions jobs to `ubuntu-24.04` because `ubuntu-latest` now resolves to Ubuntu 26.04, which Playwright 1.55.1 does not support; the E2E job previously failed at `playwright install --with-deps chromium` before running tests. Playwright upgrade is tracked as the longer-term fix (D23).

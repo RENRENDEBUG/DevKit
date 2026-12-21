@@ -1,22 +1,32 @@
 <div align="center">
+
+  [![Live Demo](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-%E7%AB%8B%E5%8D%B3%E6%89%93%E5%BC%80-2f81f7?style=for-the-badge)](https://renrendebug.github.io/DevKit/)
+
+  **👉 直接打开：[https://renrendebug.github.io/DevKit/](https://renrendebug.github.io/DevKit/)**<br />
+  无需安装、无需注册，打开链接即可使用全部 30 个工具。
+
   <img src="public/favicon.svg" width="76" height="76" alt="DevKit logo" />
   <h1>DevKit</h1>
   <p><strong>开源开发者工具箱 · The Open Source Developer Toolbox</strong></p>
-  <p>30 个专注、重视隐私、直接在浏览器中运行的开发者工具。</p>
+  <p>30 个专注、隐私优先的开发者工具，全部在你的浏览器中运行。</p>
 
   [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
   [![React 19](https://img.shields.io/badge/React-19-149eca.svg)](https://react.dev)
   [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6.svg)](https://www.typescriptlang.org)
   [![Vite 7](https://img.shields.io/badge/Vite-7-646cff.svg)](https://vite.dev)
 
-  **[在线体验](https://renrendebug.github.io/DevKit/) · [English](README.md) · 简体中文**
+  **[English](README.md) · 简体中文**
 </div>
 
 ---
 
-DevKit 是一个免费、开源、无账号、无追踪的开发者工具集合，首发包含 30 个日常工程工具。大多数工具完全在浏览器本地运行，没有 DevKit 后端，也没有代理服务器。
+**30 个工具，一个网址，打开即用。**
 
-只有两个工具会按你的明确操作发起网络请求：**API 测试器**会把你配置的请求直接发送到你填写的 URL；**DNS 查询**会把域名和记录类型发送给你选择的 DNS-over-HTTPS 服务商。两者在界面上都有显著说明。
+DevKit 是一个免费、开源的开发者工具箱，覆盖日常开发中的常见任务：JSON 格式化与校验、编码解码、时间戳、网络查询、图片处理、哈希、颜色转换、Markdown 等。每个工具都有独立网址、清晰的“输入 → 输出”流程、复制与清空按钮、校验错误提示和空状态。界面默认采用深海军蓝主题，可切换亮色主题，并支持英文与简体中文。
+
+**隐私优先。** 30 个工具中有 28 个完全在浏览器本地运行。只有两个例外，并且都在界面上明确说明：**API 测试器**会把你的请求直接发送到你填写的 URL；**DNS 查询**会把域名和记录类型发送给你选择的 DNS-over-HTTPS 服务商。DevKit 没有后端，也没有代理服务器。
+
+**快速导航：** [在线使用](https://renrendebug.github.io/DevKit/) · [功能亮点](#主要特性) · [30 个工具](#30-个工具) · [本地运行](#快速开始) · [部署](#部署) · [参与贡献](#参与贡献)
 
 ## 界面截图
 
